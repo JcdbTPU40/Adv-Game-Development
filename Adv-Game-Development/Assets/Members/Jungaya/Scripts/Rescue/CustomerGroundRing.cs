@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using Toufuku.Aim;
 using Toufuku.Playtest;
+using Toufuku.Rescue.Mock;
 
 namespace Toufuku.Rescue
 {
@@ -54,6 +55,7 @@ namespace Toufuku.Rescue
             public Color dangerFarColor = new Color(1f, 0.12f, 0.12f, 0.95f);
             [Tooltip("二重円。待機列からも読めるよう明るく不透明に。")]
             public Color priorityColor = new Color(1f, 0.92f, 0.45f, 1f);
+            CustomerRescue _customerRescue;
 
             [Header("動き")]
             [Tooltip("危険円が脈打つ速さ（回/秒）。D=85 以上で明るさが脈打つ（付録B UI.DANGER）。")]
@@ -98,6 +100,14 @@ namespace Toufuku.Rescue
         // 今二重円が見えているかどうか（確認・テスト用）
         public bool PriorityRingVisible => _priorityOuter != null && _priorityOuter.enabled;
 
+        MockCustomerTag _customerColor;
+
+        Color RescueColor()
+        {
+            _customerColor = GetComponent<MockCustomerTag>();
+            return _customerColor.assignedColor;
+        }
+
         void Awake()
         {
             _state = GetComponent<CustomerState>();
@@ -116,6 +126,7 @@ namespace Toufuku.Rescue
             if (_state == null || _root == null) return;
 
             // 足元に置きなおす（客が歩いても、円は地面に水平なままついていく）
+            style.priorityColor = RescueColor();
             _root.position = FeetPosition();
             _root.rotation = Quaternion.identity;
 
@@ -128,7 +139,10 @@ namespace Toufuku.Rescue
 
         void UpdateDangerRing(float danger, bool rescueTarget)
         {
-            bool show = DangerRingDisplay.ShowsDangerRing(danger, rescueTarget);
+            //bool show = DangerRingDisplay.ShowsDangerRing(danger, rescueTarget);
+            // 赤い危険円を常時表示
+            bool show = true;
+            _danger.enabled = show;
             _danger.enabled = show;
             if (!show) return;
 
@@ -142,13 +156,22 @@ namespace Toufuku.Rescue
                 color.a *= Mathf.Lerp(0.45f, 1f, pulse);
             }
 
-            _dangerRadius = SetRing(_danger, _dangerRadius, Radius() * style.dangerRadiusScale,
-                style.dangerWidth * Mathf.Lerp(1f, 1.6f, amount), color);
+            // Dが高くなるほどリングを小さくする
+            float radiusScale = Mathf.Lerp(1f, 0f, amount);
+
+            _dangerRadius = SetRing(
+                _danger,
+                _dangerRadius,
+                Radius() * style.dangerRadiusScale * radiusScale,
+                style.dangerWidth * Mathf.Lerp(1f, 1.6f, amount),
+                color
+            );
         }
 
         void UpdatePriorityRing(float danger, bool rescueTarget)
         {
-            bool show = DangerRingDisplay.ShowsPriorityRing(PriorityRescue.IsPriority(_id), rescueTarget);
+            //bool show = DangerRingDisplay.ShowsPriorityRing(PriorityRescue.IsPriority(_id), rescueTarget);
+            bool show = true;
 
             _priorityInner.enabled = show;
             _priorityOuter.enabled = show;

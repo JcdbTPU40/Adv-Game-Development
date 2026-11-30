@@ -24,7 +24,7 @@ namespace Toufuku.Rescue.Mock
         [SerializeField] private bool isBlack;
 
         [Tooltip("実際に割り当てられた色（輪郭・ゲージの色分けに使う）。")]
-        [SerializeField] private Color assignedColor = Color.white;
+        public Color assignedColor = Color.white;
 
         // お守り5種類の番号。黒客は -1
         public int ColorIndex => colorIndex;

@@ -3,7 +3,47 @@ guid: 60ba5cf80505ccd4fa7b918927a023f5
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Belt_tex
+    second: {fileID: 2100000, guid: b97a59fd26585114ea32aa81e5204590, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Cloth1_tex
+    second: {fileID: 2100000, guid: c1da00961fe1be247a0504d6bbef9619, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Cloth2_tex
+    second: {fileID: 2100000, guid: d2afd121f2de3584a8fbda35956182ee, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Cloth3_tex
+    second: {fileID: 2100000, guid: 0629de5e9a681d14084942aa312f7e97, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Eyes_tex
+    second: {fileID: 2100000, guid: f408b891ed62d634eaccb6acbd1cff71, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Hair_tex1
+    second: {fileID: 2100000, guid: 3b1d43bdcb9f97d4abb31341be5a16cf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Shoose_tex
+    second: {fileID: 2100000, guid: c778bc5dc7a016e4aaa550ca28d33546, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Skin_tex
+    second: {fileID: 2100000, guid: c253f5c927b98c242983921b68309c38, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
@@ -100,7 +140,7 @@ ModelImporter:
   autoGenerateAvatarMappingIfUnspecified: 1
   animationType: 3
   humanoidOversampling: 1
-  avatarSetup: 2
+  avatarSetup: 1
   addHumanoidExtraRootOnlyWhenUsingAvatar: 1
   importBlendShapeDeformPercent: 1
   remapMaterialsIfMaterialImportModeIsNone: 0

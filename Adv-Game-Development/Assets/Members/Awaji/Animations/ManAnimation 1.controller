@@ -31,7 +31,7 @@ BlendTree:
   m_Name: Locomotion
   m_Childs:
   - serializedVersion: 2
-    m_Motion: {fileID: 6937923525017840395, guid: 2047a14483b0179488098a0556ffaf39, type: 3}
+    m_Motion: {fileID: 6937923525017840395, guid: 654036db2cdbcd740a148fd597443dc3, type: 3}
     m_Threshold: 0
     m_Position: {x: 0, y: 0}
     m_TimeScale: 1
@@ -39,7 +39,7 @@ BlendTree:
     m_DirectBlendParameter: Blend
     m_Mirror: 0
   - serializedVersion: 2
-    m_Motion: {fileID: -8107733369519093502, guid: 2047a14483b0179488098a0556ffaf39, type: 3}
+    m_Motion: {fileID: -8107733369519093502, guid: 654036db2cdbcd740a148fd597443dc3, type: 3}
     m_Threshold: 4
     m_Position: {x: 0, y: 0}
     m_TimeScale: 1

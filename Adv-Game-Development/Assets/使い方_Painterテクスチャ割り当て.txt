@@ -1,0 +1,73 @@
+﻿Painterテクスチャ自動割り当てツール（NW/Painterテクスチャ割り当て）使い方
+==================================================
+
+Substance Painter で書き出したテクスチャを、モデルのマテリアルにまとめて自動で入れる
+Unity エディタ拡張です。ファイル名の末尾（_Base_color、_Normal_OpenGL、_Roughness など）で種類を見分けて、
+マテリアル名と同じ名前のテクスチャを探して入れます。
+
+■ 動く環境
+  ・Unity 2022.3 以降（Unity 6 で作成）。追加パッケージは不要です。
+  ・URP・Built-in・HDRP のどれでも使えます。このファイル1つで動きます。
+
+■ 入れ方
+  1. Assets の中に「Editor」フォルダを作る（もうあればそれでOK）
+  2. Editor_NW_PainterTexImport.cs をその Editor フォルダに入れる
+  3. 上のメニューに「NW」→「Painterテクスチャ割り当て」が出れば完了
+
+■ 使い方
+  1. NW → Painterテクスチャ割り当て を開く
+  2. 「モデル」に FBX・プレハブ・シーンのキャラを入れる
+     → テクスチャのフォルダはモデルの近くから自動で選び、そのまま自動で探します
+     （違うときは「テクスチャのフォルダ」に手で入れる）
+  3. 「シェーダー」を選ぶ（プロジェクトに入っている物だけ出ます）
+       URP Lit／Built-in Standard／HDRP Lit／変えない（今のシェーダーのまま）
+  4. 「割り当てる」を押す
+
+  ・マテリアルごとに見つかったテクスチャが並びます。違っていたら手で差し替えられます。
+  ・左のチェックを外したマテリアルは触りません。
+  ・Ctrl+Z でマテリアルの変更は戻せます（取り出したマテリアル・作った画像・インポート設定は戻りません）。
+
+■ Painter の書き出し名
+  「メッシュ名_テクスチャセット名_種類.png」の テクスチャセット名 = Unity のマテリアル名 で対応づけます。
+  Painter の Texture Set の名前と、モデルのマテリアル名を同じにしておいてください。
+
+■ テクスチャの種類と入れ先
+  種類（名前の末尾）                    URP Lit                    Standard                  HDRP Lit
+  Base_color / BaseColor / Albedo       Base Map                   Albedo                    Base Map
+  Normal_OpenGL / Normal                Normal Map                 Normal Map                Normal Map
+  Metallic・Roughness・AO（別々の画像）  → まとめて ○○_MaskMap.png を作る（R 金属 / G AO / B 0 / A 滑らかさ）
+                                        Metallic Map＋Occlusion    Metallic＋Occlusion       Mask Map
+  MaskMap（自分で作ったもの）           Metallic Map＋Occlusion    Metallic＋Occlusion       Mask Map
+  Opacity / Alpha                       → ベース色と合わせて ○○_BaseAlpha.png を作ってベース色に入れる
+  Height / Displacement                 Height Map（視差）          Height Map（視差）         Height Map
+  Emission / Emissive                   Emission Map               Emission                  Emissive Color Map
+  Thickness                             （入れ先なし）              （入れ先なし）             Thickness Map
+
+  ・Normal_OpenGL と Normal（DirectX 用）が両方あるときは Normal_OpenGL を使います。
+  ・Opacity は中身を見て決めます：全部 1 → 使わない／0 と 1 だけ → 切り抜き（Alpha Clip）
+    ／途中の値がある → 半透明。半透明にしたマテリアルは、名前で重なり順を付けます
+    （Shadow → Filter → Filter Top → Highlight の順に上へ。目の重ね描き用）
+  ・Height が全面同じ値（何も描いていない）のときは入れません。
+    HDRP の Height Map は、マテリアルの Displacement Mode を設定したときだけ効きます。
+  ・Painter で書き出し直して金属度・粗さが新しくなったら、MaskMap も自動で作り直します。
+  ・Normal は「Normal map」、数値の画像（金属度・粗さ・AO・Height・Opacity・Mask）は sRGB OFF にインポート設定を直します。
+
+■ FBX の中のマテリアル
+  FBX の中のマテリアルは編集できないので、.mat として取り出してから入れます（取り出し先は「そのほかの設定」で変えられます）。
+  同じ名前の .mat がもうあれば、新しく作らずにそれを FBX につなぎ直します（「○○ 1.mat」が増えません）。
+
+■ そのほかの設定（ウィンドウの折りたたみ）
+  ・自動でインポート設定：ON だと、名前の末尾が _Normal・_Roughness などのテクスチャを
+    初めてプロジェクトに入れたときに、インポート設定を自動で直します。
+  ・4096 で読み込むフォルダ名：この文字がパスに入るテクスチャは最大サイズを 4096 にします（初期は monster）。
+    使わないときは空にしてください。
+
+■ NW の Toon シェーダーを使っている場合
+  NW/ToonChar・NW/ToonMonster・NW/ToonEnv がプロジェクトに入っていれば、シェーダーの選択肢に出ます。
+  入っていなくても、このツールはそのまま動きます。
+
+■ 困ったとき
+  ・マテリアルが見つからない → Painter の Texture Set 名とマテリアル名が同じか確認してください。
+    「○○ 1」のような番号付きの名前も同じ名前として探します。
+  ・ログに「このシェーダーに入れ先が無い」→ 選んだシェーダーにその種類のテクスチャを入れる所がありません。
+  ・HDRP で見た目が変わらない → マテリアルを一度インスペクターで開くと設定がそろいます。
