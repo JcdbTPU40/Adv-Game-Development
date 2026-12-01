@@ -16920,10 +16920,15 @@ MonoBehaviour:
   introSeconds: 4.5
   omamoriSeconds: 1.9
   replayIntroEveryTime: 0
-  introClip: {fileID: 0}
-  menuBgm: {fileID: 0}
-  omamoriClip: {fileID: 0}
-  decideClip: {fileID: 0}
+  introClip: {fileID: 8300000, guid: 4457caa598da6144087f6b4402aa3a3d, type: 3}
+  menuBgm: {fileID: 8300000, guid: 2a5c2c7f61b6a4e45b4673fcb8c3a032, type: 3}
+  omamoriClip: {fileID: 8300000, guid: 1b8f4d61d41733944a35ca7e46f8fcdc, type: 3}
+  decideClip: {fileID: 8300000, guid: 43b76c48d03696a4c996b016df65f20f, type: 3}
+  cursorClip: {fileID: 8300000, guid: 781d381698907f54eada51728794b551, type: 3}
+  backClip: {fileID: 8300000, guid: 71025d47cce84034f841e748a92c1881, type: 3}
+  stageStartClip: {fileID: 8300000, guid: 44f270734b35ca34e8760b406c758e78, type: 3}
+  bgmVolume: 0.45
+  sfxVolume: 0.9
   tiltStepDegrees: 20
   invertTilt: 0
   ignoreSwingOnMouseClick: 1

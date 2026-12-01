@@ -33,6 +33,8 @@ namespace Toufuku.Scenery
         [SerializeField, Range(0f, 1f)] float snowVolume = 0.16f;
         [SerializeField, Range(0f, 1f)] float blizzardVolume = 0.4f;
         [SerializeField, Range(0f, 1f)] float firefliesVolume = 0.3f;
+        [Tooltip("上の音量ぜんぶにかける倍率。天候の音をまとめて大きく・小さくする（かけた結果は 1 で止まる）")]
+        [SerializeField, Range(0f, 3f)] float volumeScale = 1.8f;
 
         const int SampleRate = 44100;
         const float LoopSeconds = 8f;
@@ -78,7 +80,7 @@ namespace Toufuku.Scenery
                 source.priority = 200;
             }
 
-            source.volume = volume;
+            source.volume = Mathf.Clamp01(volume * volumeScale);
             if (!source.isPlaying) source.Play();
         }
 

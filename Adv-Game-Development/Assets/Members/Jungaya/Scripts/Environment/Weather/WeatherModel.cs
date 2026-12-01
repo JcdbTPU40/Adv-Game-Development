@@ -106,6 +106,31 @@ namespace Toufuku.Scenery
     }
 
     /*
+        ステージごとの天候の決まり（StageCatalog に書いて、StageRuntime が WeatherController に入れる）
+        ステージが上がるほど、天候が出やすく・重なりやすく・激しくなるようにする
+          ・weatherChance: 1回の抽選で、晴でない天候が出る確率。0 ならずっと晴
+          ・allowSevere: 激しい天候（雷雨・吹雪）を出すか
+          ・thunderstormChance: 1回の抽選で、月に関係なく雷雨（落雷）にする確率。allowSevere が ON のときだけ効く
+              月ごとの表では雷雨は6月にしかなく、6月（1ヶ月目）は開始の段階学習で晴にしているので、これがないと雷雨はほとんど出ない
+          ・comboChance / tripleChance: 2つ目・3つ目の天候を重ねる確率（複合天候）
+        どの天候が出るかは、今までどおり月ごとの表（WeatherLottery）のわりあいで決まる
+    */
+    [Serializable]
+    public class WeatherStageRule
+    {
+        [Tooltip("1回の抽選で、晴でない天候が出る確率。0 ならずっと晴")]
+        [Range(0f, 1f)] public float weatherChance = 0.6f;
+        [Tooltip("激しい天候（雷雨・吹雪）を出すか")]
+        public bool allowSevere = true;
+        [Tooltip("1回の抽選で、月に関係なく雷雨（落雷）にする確率。激しい天候が ON のときだけ効く")]
+        [Range(0f, 1f)] public float thunderstormChance;
+        [Tooltip("晴でない天候が出たとき、2つ目の天候を重ねる確率")]
+        [Range(0f, 1f)] public float comboChance = 0.4f;
+        [Tooltip("2つ目が重なったとき、さらに3つ目を重ねる確率")]
+        [Range(0f, 1f)] public float tripleChance = 0.4f;
+    }
+
+    /*
         天候の抽選（企画書 v8 9章「追加時の抽選ルール」）
           ・1ヶ月に2回引く（60秒の月なら、開始時と30秒目）
           ・1ヶ月目=6月、2ヶ月目=11月、3ヶ月目=1月
@@ -184,6 +209,60 @@ namespace Toufuku.Scenery
             return table[table.Count - 1].Kind;
         }
 
+        // 激しい天候（ステージの決まりで出さないことがある）
+        public static bool IsSevere(WeatherKind kind) => kind == WeatherKind.Thunderstorm || kind == WeatherKind.Blizzard;
+
+        /*
+            ステージの決まりつきの抽選
+              ・value01 が weatherChance 以上なら晴
+              ・それより小さければ、その月の表の晴でない天候から、表のわりあいのまま選ぶ（allowSevere が OFF なら雷雨・吹雪をのぞく）
+              ・選べる天候がなければ晴
+        */
+        public static WeatherKind Pick(int month, float value01, float weatherChance, bool allowSevere)
+        {
+            weatherChance = Mathf.Clamp01(weatherChance);
+            if (weatherChance <= 0f || value01 >= weatherChance) return WeatherKind.Clear;
+
+            IReadOnlyList<Entry> table = TableFor(month);
+            float total = 0f;
+            for (int i = 0; i < table.Count; i++)
+                if (IsAllowed(table[i].Kind, allowSevere)) total += table[i].Probability;
+            if (total <= 0f) return WeatherKind.Clear;
+
+            // 0〜weatherChance の乱数を、選べる天候の確率のはばに引きのばす
+            float target = value01 / weatherChance * total;
+            float edge = 0f;
+            WeatherKind last = WeatherKind.Clear;
+            for (int i = 0; i < table.Count; i++)
+            {
+                if (!IsAllowed(table[i].Kind, allowSevere)) continue;
+                last = table[i].Kind;
+                edge += table[i].Probability;
+                if (target < edge) return last;
+            }
+            return last;
+        }
+
+        /*
+            ステージの決まりで引く
+              ・value01 が thunderstormChance より小さければ、月に関係なく雷雨（allowSevere が ON のとき）
+              ・それ以外は、残りの乱数のはばで、上の Pick（weatherChance と月ごとの表）と同じに引く
+        */
+        public static WeatherKind Pick(int month, float value01, WeatherStageRule rule)
+        {
+            if (rule == null) return Pick(month, value01);
+
+            float thunder = rule.allowSevere ? Mathf.Clamp01(rule.thunderstormChance) : 0f;
+            if (value01 < thunder) return WeatherKind.Thunderstorm;
+            if (thunder >= 1f) return WeatherKind.Thunderstorm;
+            return Pick(month, (value01 - thunder) / (1f - thunder), rule.weatherChance, rule.allowSevere);
+        }
+
+        static bool IsAllowed(WeatherKind kind, bool allowSevere)
+        {
+            return kind != WeatherKind.Clear && (allowSevere || !IsSevere(kind));
+        }
+
         /*
             複合天候: primary に重ねる2つ目の天候を決める。重ねられるものがなければ Clear
               （天候は3つまで重なる。3つ目は PickTertiary）
@@ -191,25 +270,29 @@ namespace Toufuku.Scenery
               ・同じ仲間どうしは重ねない（雨・雷雨・天気雨／雪・吹雪／風・吹雪）。晴にも重ねない
               ・候補の中からは同じ確率で選ぶ
         */
-        public static WeatherKind PickSecondary(int month, WeatherKind primary, float value01)
+        public static WeatherKind PickSecondary(int month, WeatherKind primary, float value01, bool allowSevere = true)
         {
-            return PickExtra(month, primary, WeatherKind.Clear, value01);
+            return PickExtra(month, primary, WeatherKind.Clear, value01, allowSevere);
         }
 
         // 3つ目の天候を決める。primary と secondary のどちらとも重ねられるものから選ぶ。なければ Clear
-        public static WeatherKind PickTertiary(int month, WeatherKind primary, WeatherKind secondary, float value01)
+        public static WeatherKind PickTertiary(int month, WeatherKind primary, WeatherKind secondary, float value01, bool allowSevere = true)
         {
             if (secondary == WeatherKind.Clear) return WeatherKind.Clear;
-            return PickExtra(month, primary, secondary, value01);
+            return PickExtra(month, primary, secondary, value01, allowSevere);
         }
 
-        static WeatherKind PickExtra(int month, WeatherKind primary, WeatherKind secondary, float value01)
+        static WeatherKind PickExtra(int month, WeatherKind primary, WeatherKind secondary, float value01, bool allowSevere)
         {
             if (primary == WeatherKind.Clear) return WeatherKind.Clear;
 
             var candidates = new List<WeatherKind>();
             IReadOnlyList<Entry> table = TableFor(month);
-            for (int i = 0; i < table.Count; i++) AddCandidate(candidates, table[i].Kind, primary, secondary);
+            for (int i = 0; i < table.Count; i++)
+            {
+                if (!allowSevere && IsSevere(table[i].Kind)) continue;
+                AddCandidate(candidates, table[i].Kind, primary, secondary);
+            }
             AddCandidate(candidates, WeatherKind.Wind, primary, secondary);
             AddCandidate(candidates, WeatherKind.Fog, primary, secondary);
             if (candidates.Count == 0) return WeatherKind.Clear;

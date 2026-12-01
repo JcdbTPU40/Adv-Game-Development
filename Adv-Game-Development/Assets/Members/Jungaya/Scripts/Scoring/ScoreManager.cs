@@ -95,6 +95,16 @@ public class ScoreManager : MonoBehaviour
     // このプレイで救済を完了した人数（#65 の3:00境界ログ「決着前後の救済数」）
     public int RescueCount { get; private set; }
 
+    // リザルトの積み上げ（ResultScore）に使う、このプレイの回数
+    // ど真ん中（HitZone.Center）で救済を完了した人数
+    public int CenterRescueCount { get; private set; }
+    // 優先救済（二重円）で救済を完了した人数
+    public int PriorityRescueCount { get; private set; }
+    // 笑顔の伝播で縁が入った回数
+    public int PropagationCount { get; private set; }
+    // 誤投擲（色ちがい・黒客への通常弾）の回数
+    public int MissCount { get; private set; }
+
     /*
         #58: 段階学習（0:00〜0:30）の練習中か。練習中は縁・福の連なり C・救済数・伝播得点・5秒タイマーを動かさない
         （企画書 v8 18章「学習中は競技用の得点・評価・ランクを加算しない」）
@@ -207,6 +217,8 @@ public class ScoreManager : MonoBehaviour
         // 倍率の保存順（7章）: C を +1 してから、その段の倍率を確定する
         _chain.AddRescue(now);
         RescueCount++;
+        if (zone == HitZone.Center) CenterRescueCount++;
+        if (priorityRescue) PriorityRescueCount++;
         float chainMultiplier = Multiplier;
         float blessing = Mathf.Max(1f, blessingMultiplier ?? GokagoMultiplier);
 
@@ -242,6 +254,7 @@ public class ScoreManager : MonoBehaviour
         // #58: 練習中の誤投擲は罰にしない（18章「誤投擲は「色が違う」短表示だけで罰を与えない」）。切れる演出の onMiss も出さない
         if (IsLocked || IsPractice) return;
 
+        MissCount++;
         int before = _chain.Count;
         if (_chain.Break())
             Debug.Log($"[Score] 福の連なりが切れた (was {before})");
@@ -293,6 +306,7 @@ public class ScoreManager : MonoBehaviour
 
         int gained = EnFormula.PropagationScore(snapshot.ChainMultiplier, snapshot.BlessingMultiplier, PropagationPoints);
         En += gained;
+        PropagationCount++;
         LastGain = gained;
         LastBonus = 0;
         LastPriorityBonus = 0;
@@ -337,6 +351,10 @@ public class ScoreManager : MonoBehaviour
         En = 0;
         _chain.Reset();
         RescueCount = 0;
+        CenterRescueCount = 0;
+        PriorityRescueCount = 0;
+        PropagationCount = 0;
+        MissCount = 0;
         LastZone = HitZone.Miss;
         LastGain = 0;
         LastBonus = 0;
@@ -350,6 +368,22 @@ public class ScoreManager : MonoBehaviour
         onComboChanged?.Invoke(Combo);
         onMultiplierChanged?.Invoke(TotalMultiplier);
         onReset?.Invoke();
+    }
+
+    // このプレイの数字をまとめる（リザルトの積み上げ用）。maxRank は ShrineRating の最高ランク
+    public PlayStats StatsOf(ShrineRank maxRank)
+    {
+        return new PlayStats
+        {
+            en = En,
+            rescues = RescueCount,
+            centerRescues = CenterRescueCount,
+            priorityRescues = PriorityRescueCount,
+            propagations = PropagationCount,
+            misses = MissCount,
+            maxCombo = MaxCombo,
+            maxRank = maxRank,
+        };
     }
 
     // 命中ゾーンごとの命中精度のボーナス（#60 / 付録B B-2）。数値の表があればその値を使う

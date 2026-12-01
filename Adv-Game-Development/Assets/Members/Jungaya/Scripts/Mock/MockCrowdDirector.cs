@@ -575,6 +575,14 @@ namespace Toufuku.Rescue.Mock
         // 時間割（#57）。T3 の条件（大負荷ウェーブの人数）はここから切りかえられる
         public SpawnTimetable Timetable => timetable;
 
+        // ステージの時間割を入れる（StageRuntime が、シーンを開いた直後・Start の前に呼ぶ）。時間割で人数を決めるようになる
+        public void ApplyTimetable(SpawnTimetable next)
+        {
+            if (next == null) return;
+            timetable = next;
+            useTimetable = true;
+        }
+
         // 時間割の時計（秒）。GameSession があればプレイ開始からの秒、なければシーンが始まってからの秒
         public float TimetableSeconds =>
             GameSession.Instance != null ? GameSession.Instance.ElapsedSeconds : Time.timeSinceLevelLoad;

@@ -8,7 +8,7 @@ namespace Toufuku.Menu
 
         ・MainMenu の unlockAllStages が ON なら、どれもはじめから選べる（ゲームショウ用）。
           OFF なら、前のステージをクリアすると次が解放される（いちばん前は、はじめから解放）
-        ・ステージごとの中身（客の数・時間など）はまだ決まっていないので、今はどれも sceneName のシーンを開くだけ
+        ・ステージごとの中身（同時にいる人数・客の種類・負荷ウェーブ・始まりの時刻）は StageCatalog に書く。ここの id で引く
     */
     [Serializable]
     public class StageInfo

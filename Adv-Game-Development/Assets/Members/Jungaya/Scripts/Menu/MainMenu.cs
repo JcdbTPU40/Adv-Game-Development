@@ -115,6 +115,16 @@ namespace Toufuku.Menu
         [SerializeField] AudioClip omamoriClip;
         [Tooltip("項目を決めたときの音（なくてもよい）")]
         [SerializeField] AudioClip decideClip;
+        [Tooltip("選ぶ項目を動かしたときの音（なくてもよい）")]
+        [SerializeField] AudioClip cursorClip;
+        [Tooltip("前の画面へもどったときの音（なくてもよい）")]
+        [SerializeField] AudioClip backClip;
+        [Tooltip("ステージを始めるときの音（なくてもよい）。シーンが変わっても最後まで鳴る")]
+        [SerializeField] AudioClip stageStartClip;
+        [Tooltip("BGM の大きさ（全体の音量は設定画面の音量で決まる）")]
+        [SerializeField, Range(0f, 1f)] float bgmVolume = 0.45f;
+        [Tooltip("効果音の大きさ")]
+        [SerializeField, Range(0f, 1f)] float sfxVolume = 0.9f;
 
         [Header("大幣で選ぶ")]
         [Tooltip("この角度（度）左右に傾けるごとに、1つとなりの項目へ動く")]
@@ -141,6 +151,9 @@ namespace Toufuku.Menu
         const float FlashSeconds = 0.8f;
         const float MinPhaseSeconds = 0.45f;
         const float ToastSeconds = 2.5f;
+        // BGM が鳴りはじめてから bgmVolume になるまで／ステージへ行くときに消えるまで（秒）
+        const float BgmFadeInSeconds = 1.2f;
+        const float BgmFadeOutSeconds = 0.4f;
         // 前奏のはじめの背景（ここから Page_Intro の寄りへ、ゆっくり引いていく）
         const float IntroStartZoom = 2.1f;
         const float IntroStartOffsetY = -48f;
@@ -203,9 +216,11 @@ namespace Toufuku.Menu
 
             _sfx = gameObject.AddComponent<AudioSource>();
             _sfx.playOnAwake = false;
+            _sfx.volume = sfxVolume;
             _bgm = gameObject.AddComponent<AudioSource>();
             _bgm.playOnAwake = false;
             _bgm.loop = true;
+            _bgm.volume = 0f;
 
             EnsureEventSystem();
             CollectPages();
@@ -275,6 +290,7 @@ namespace Toufuku.Menu
             UpdateFades(dt);
             UpdateFlash();
             if (toast != null) toast.enabled = now < _toastUntil;
+            UpdateBgmVolume(dt);
 
             if (_loading) return;
 
@@ -308,14 +324,23 @@ namespace Toufuku.Menu
             // 音量の調整中は、傾け・←→で音量を変え、決める・もどるで調整を終える
             if (_volumeAdjusting)
             {
-                if (move != 0) MasterVolume.Add(move * MasterVolume.Step);
+                if (move != 0)
+                {
+                    MasterVolume.Add(move * MasterVolume.Step);
+                    // 変えたあとの音量で鳴らして、大きさを耳で確かめられるようにする
+                    Play(cursorClip);
+                }
                 if (decide || back || Input.GetMouseButtonDown(0)) SetVolumeAdjusting(false);
                 return;
             }
 
             UpdateMouseHover();
-            if (move != 0) Select(_selected + move);
-            if (back && Current.canGoBack) Show(Current.back);
+            if (move != 0) MoveSelection(_selected + move);
+            if (back && Current.canGoBack)
+            {
+                Play(backClip);
+                Show(Current.back);
+            }
             else if (decide) Activate(_selected);
         }
 
@@ -515,7 +540,7 @@ namespace Toufuku.Menu
             {
                 if (items[i] != null && RectTransformUtility.RectangleContainsScreenPoint(items[i].Rect, mouse, null))
                 {
-                    Select(i);
+                    MoveSelection(i);
                     return;
                 }
             }
@@ -645,6 +670,14 @@ namespace Toufuku.Menu
             }
         }
 
+        // 入力で選ぶ項目を動かす（動いたときだけ音を鳴らす。はしで止まったときは鳴らさない）
+        void MoveSelection(int index)
+        {
+            int before = _selected;
+            Select(index);
+            if (_selected != before) Play(cursorClip);
+        }
+
         void Activate(int index)
         {
             List<MenuEntry> items = Current.items;
@@ -669,6 +702,7 @@ namespace Toufuku.Menu
             Log($"ステージ {stage.id} を始める → {scene}");
             _loading = true;
             Time.timeScale = 1f;
+            PlayAcrossScenes(stageStartClip);
             StartFlash(() => SceneManager.LoadScene(scene, LoadSceneMode.Single));
         }
 
@@ -725,6 +759,28 @@ namespace Toufuku.Menu
         void Play(AudioClip clip)
         {
             if (clip != null) _sfx.PlayOneShot(clip);
+        }
+
+        // シーンが変わっても最後まで鳴らす（このオブジェクトの AudioSource は、シーンと一緒に消えるため）
+        void PlayAcrossScenes(AudioClip clip)
+        {
+            if (clip == null) return;
+            GameObject go = new GameObject("MenuSe (" + clip.name + ")");
+            DontDestroyOnLoad(go);
+            AudioSource source = go.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.volume = sfxVolume;
+            source.PlayOneShot(clip);
+            Destroy(go, clip.length + 0.1f);
+        }
+
+        // BGM は、鳴りはじめにゆっくり大きくし、ステージへ行くときは消していく
+        void UpdateBgmVolume(float dt)
+        {
+            if (!_bgm.isPlaying) return;
+            float target = _loading ? 0f : bgmVolume;
+            float seconds = _loading ? BgmFadeOutSeconds : BgmFadeInSeconds;
+            _bgm.volume = Mathf.MoveTowards(_bgm.volume, target, dt * Mathf.Max(bgmVolume, 0.01f) / seconds);
         }
 
         // ---------- 設定 ----------
