@@ -10,9 +10,13 @@ namespace Toufuku.Scenery
 
         ゲームの数値には何もしない（付録B WEATHER.OVERLAY = 輪郭明度／弾道／弾速／入力閾値すべて 0）
           ・baseWeather: 今の天候。手動（Manual）か抽選（Lottery）で決まる
+          ・secondaryWeather: いっしょに重ねる2つ目の天候（複合天候。雨＋霧、紅葉吹雪＋風 など。抽選で comboChance の確率で付く）
+          ・tertiaryWeather: さらに重ねる3つ目の天候（雷雨＋風＋霧 など。2つ目が付いたとき、tripleChance の確率で付く）
           ・visualWeather: 見た目の天候。ご加護タイム中だけ晴になる（9章「ご加護タイム中は visualWeather だけ晴へ遷移」）
-          ・雨・風・雪の強さ（0〜1）を 10秒かけて動かして、見た目の部品に配る
-              WeatherParticles（雨粒・波紋・雪・舞う葉）／WeatherWindSway（木々のゆれ）／WeatherStreamers（吹き流し・紙垂）／WeatherGroundTint（濡れ・積雪）／
+          ・天候それぞれの強さ（0〜1）を 10秒かけて動かして、見た目の部品に配る
+              天候は 晴／雨／風／雪（企画書 9章）と、追加の 雷雨／天気雨／霧／紅葉吹雪／吹雪／蛍
+              WeatherParticles（雨粒・波紋・雪・葉・霧・蛍）／WeatherWindSway（木々のゆれ）／WeatherStreamers（吹き流し・紙垂）／WeatherGroundTint（濡れ・積雪）／
+              WeatherLightning（稲光・落雷・雷鳴）／WeatherCustomerEffects（客のしぐさと足もとのエフェクト）／
               WeatherAmbience（環境音）／DayCycleController.Weather（ライト・環境光・空・フォグ）
           ・時計はセッションの時計（GameSession.PlayDeltaSeconds）。ポーズ中と 3:00 以後は進まない（7章「3:00で天候・ご加護の時計を停止」）
 
@@ -33,6 +37,14 @@ namespace Toufuku.Scenery
         [Header("天候の決め方")]
         [SerializeField] Mode mode = Mode.Lottery;
         [SerializeField] WeatherKind manualWeather = WeatherKind.Clear;
+        [Tooltip("Manual のとき、いっしょに重ねる2つ目の天候（複合天候）。なければ Clear。")]
+        [SerializeField] WeatherKind manualSecondary = WeatherKind.Clear;
+        [Tooltip("Manual のとき、さらに重ねる3つ目の天候。なければ Clear。")]
+        [SerializeField] WeatherKind manualTertiary = WeatherKind.Clear;
+        [Tooltip("抽選で晴でない天候が出たとき、2つ目の天候を重ねる確率（複合天候。雨＋霧、紅葉吹雪＋風 など）。0 なら重ねない。")]
+        [SerializeField, Range(0f, 1f)] float comboChance = 0.4f;
+        [Tooltip("2つ目が重なったとき、さらに3つ目を重ねる確率（雷雨＋風＋霧 など）。0 なら2つまで。")]
+        [SerializeField, Range(0f, 1f)] float tripleChance = 0.4f;
         [Tooltip("抽選のとき、学習の時間（0:00〜0:30）は晴にしておく。")]
         [SerializeField] bool clearWhileLearning = true;
 
@@ -48,6 +60,12 @@ namespace Toufuku.Scenery
         [SerializeField] WeatherLook rainLook = WeatherLook.RainDefault;
         [SerializeField] WeatherLook windLook = WeatherLook.WindDefault;
         [SerializeField] WeatherLook snowLook = WeatherLook.SnowDefault;
+        [SerializeField] WeatherLook thunderstormLook = WeatherLook.ThunderstormDefault;
+        [SerializeField] WeatherLook sunshowerLook = WeatherLook.SunshowerDefault;
+        [SerializeField] WeatherLook fogLook = WeatherLook.FogDefault;
+        [SerializeField] WeatherLook autumnLeavesLook = WeatherLook.AutumnLeavesDefault;
+        [SerializeField] WeatherLook blizzardLook = WeatherLook.BlizzardDefault;
+        [SerializeField] WeatherLook firefliesLook = WeatherLook.FirefliesDefault;
 
         [Header("参照（空なら自動でさがす）")]
         [SerializeField] DayCycleController dayCycle;
@@ -60,9 +78,14 @@ namespace Toufuku.Scenery
         [Tooltip("このキーを押しながら下のキーを押す（ほかの確認用のキーとぶつからないように）。None ならそのまま効く。")]
         [SerializeField] KeyCode debugModifier = KeyCode.LeftShift;
         [SerializeField] KeyCode clearKey = KeyCode.F5;
-        [SerializeField] KeyCode rainKey = KeyCode.F6;
-        [SerializeField] KeyCode windKey = KeyCode.F7;
-        [SerializeField] KeyCode snowKey = KeyCode.F8;
+        [Tooltip("次の天候へ（晴 → 雨 → 風 → 雪 → 雷雨 → 天気雨 → 霧 → 紅葉吹雪 → 吹雪 → 蛍 → 晴）。")]
+        [SerializeField] KeyCode nextKey = KeyCode.F6;
+        [Tooltip("前の天候へ。")]
+        [SerializeField] KeyCode previousKey = KeyCode.F7;
+        [Tooltip("重ねる2つ目の天候を、次へ送る（重ねられないものは飛ばす。ひとまわりすると「なし」にもどる）。")]
+        [SerializeField] KeyCode secondaryKey = KeyCode.F8;
+        [Tooltip("重ねる3つ目の天候を、次へ送る（2つ目があるときだけ）。")]
+        [SerializeField] KeyCode tertiaryKey = KeyCode.F10;
 
         readonly WeatherBlend _blend = new WeatherBlend();
         GameSession _session;
@@ -70,15 +93,36 @@ namespace Toufuku.Scenery
         bool _blessing;
         int _lastDraw = -1;
         bool _drawPending;
+        WeatherLightning _lightning;
 
         // 今の天候（抽選・手動で決まったもの）
         public WeatherKind BaseWeather { get; private set; }
+        // いっしょに重ねている2つ目の天候（複合天候）。なければ Clear
+        public WeatherKind SecondaryWeather { get; private set; }
         // 見た目の天候。ご加護タイム中は晴
         public WeatherKind VisualWeather => _blessing ? WeatherKind.Clear : BaseWeather;
-        // 見た目の強さ（0〜1）
-        public float Rain => _blend.Rain;
-        public float Wind => _blend.Wind;
-        public float Snow => _blend.Snow;
+        public WeatherKind VisualSecondary => _blessing ? WeatherKind.Clear : SecondaryWeather;
+        // さらに重ねている3つ目の天候。なければ Clear
+        public WeatherKind TertiaryWeather { get; private set; }
+        public WeatherKind VisualTertiary => _blessing ? WeatherKind.Clear : TertiaryWeather;
+        /*
+            見た目の部品が読む量
+              Rain / Wind / Snow は、雨粒・ゆれ・雪を動かす量（チャンネル）。雷雨や吹雪のぶんも入っている（WeatherBlend）
+              雷雨と吹雪では Rain / Snow が 1 をこえる（ふつうの雨・雪より強い）
+              そのほかは、その天候だけの強さ（0〜1）
+        */
+        public float Rain => _blend.RainChannel;
+        public float Wind => _blend.WindChannel;
+        public float Snow => _blend.SnowChannel;
+        public float Storm => _blend.Of(WeatherKind.Thunderstorm);
+        public float Sunshower => _blend.Of(WeatherKind.Sunshower);
+        public float SunshowerShare => _blend.SunshowerShare;
+        public float Fog => _blend.Of(WeatherKind.Fog);
+        public float Leaves => _blend.Of(WeatherKind.AutumnLeaves);
+        public float Blizzard => _blend.Of(WeatherKind.Blizzard);
+        public float Fireflies => _blend.Of(WeatherKind.Fireflies);
+        // その天候の強さ（0〜1）
+        public float StrengthOf(WeatherKind kind) => _blend.Of(kind);
         // 風が吹いていく向き（長さ1、水平）
         public Vector3 WindDirection
         {
@@ -89,13 +133,19 @@ namespace Toufuku.Scenery
             }
         }
 
-        // baseWeather が変わった（予告アイコン・ログ用）
+        // baseWeather が変わった（予告アイコン・ログ用）。2つ目の天候だけが変わったときも呼ぶ（SecondaryWeather を見る）
         public event Action<WeatherKind> BaseWeatherChanged;
+
+        readonly WeatherLook[] _looks = new WeatherLook[WeatherBlend.KindCount];
+        readonly float[] _weights = new float[WeatherBlend.KindCount];
 
         void Awake()
         {
             if (Instance == null) Instance = this;
             BaseWeather = mode == Mode.Manual ? manualWeather : WeatherKind.Clear;
+            SecondaryWeather = WeatherKind.Clear;
+            TertiaryWeather = WeatherKind.Clear;
+            if (mode == Mode.Manual) SetBase(manualWeather, manualSecondary, manualTertiary);
             if (autoBuildOverlays) BuildOverlays();
         }
 
@@ -118,19 +168,23 @@ namespace Toufuku.Scenery
             HandleDebugKeys();
             UpdateBaseWeather();
 
-            _blend.Step(VisualWeather, WeatherDeltaTime(), _blessing ? Mathf.Min(blessingClearSeconds, TransitionSeconds()) : TransitionSeconds());
+            _blend.Step(VisualWeather, WeatherDeltaTime(), _blessing ? Mathf.Min(blessingClearSeconds, TransitionSeconds()) : TransitionSeconds(), VisualSecondary, VisualTertiary);
 
             // 輪郭の見た目には使わない目じるし（計測 HUD と CSV 用。OutlineWeather のコメント）
-            OutlineWeather.RainAmount = _blend.Rain;
+            OutlineWeather.RainAmount = Mathf.Clamp01(_blend.RainChannel);
             if (dayCycle != null) dayCycle.Weather = ComposeLook();
         }
 
         // 天候を手で決める（Lottery のときは次の抽選で上書きされる）。instant なら遷移なしで切り替える
-        public void SetWeather(WeatherKind kind, bool instant = false)
+        // secondary・tertiary は、いっしょに重ねる2つ目・3つ目の天候（複合天候）。重ねられない組み合わせなら、そのぶんは重ねない
+        public void SetWeather(WeatherKind kind, bool instant = false, WeatherKind secondary = WeatherKind.Clear,
+            WeatherKind tertiary = WeatherKind.Clear)
         {
             manualWeather = kind;
-            SetBase(kind);
-            if (instant) _blend.Snap(VisualWeather);
+            manualSecondary = secondary;
+            manualTertiary = tertiary;
+            SetBase(kind, secondary, tertiary);
+            if (instant) _blend.Snap(VisualWeather, VisualSecondary, VisualTertiary);
         }
 
         void BuildOverlays()
@@ -140,6 +194,8 @@ namespace Toufuku.Scenery
             Ensure<WeatherGroundTint>();
             Ensure<WeatherAmbience>();
             Ensure<WeatherStreamers>();
+            Ensure<WeatherLightning>();
+            Ensure<WeatherCustomerEffects>();
         }
 
         void Ensure<T>() where T : Component
@@ -207,7 +263,7 @@ namespace Toufuku.Scenery
         {
             if (mode == Mode.Manual)
             {
-                if (BaseWeather != manualWeather) SetBase(manualWeather);
+                SetBase(manualWeather, manualSecondary, manualTertiary);
                 return;
             }
 
@@ -233,8 +289,17 @@ namespace Toufuku.Scenery
 
         void Draw(int draw)
         {
-            float value = PlaytestRandom.Value(PlaytestRandom.TryFor(PlaytestStreams.Weather, draw));
-            SetBase(WeatherLottery.Pick(_session.CurrentMonth, value));
+            // 同じ乱数から順に引く: 天候 → 2つ目を重ねるか → 2つ目 → 3つ目を重ねるか → 3つ目（計測プレイでは、同じシードなら同じ結果になる）
+            DeterministicRandom rng = PlaytestRandom.TryFor(PlaytestStreams.Weather, draw);
+            int month = _session.CurrentMonth;
+            WeatherKind kind = WeatherLottery.Pick(month, PlaytestRandom.Value(rng));
+            WeatherKind secondary = WeatherKind.Clear;
+            if (kind != WeatherKind.Clear && PlaytestRandom.Value(rng) < comboChance)
+                secondary = WeatherLottery.PickSecondary(month, kind, PlaytestRandom.Value(rng));
+            WeatherKind tertiary = WeatherKind.Clear;
+            if (secondary != WeatherKind.Clear && PlaytestRandom.Value(rng) < tripleChance)
+                tertiary = WeatherLottery.PickTertiary(month, kind, secondary, PlaytestRandom.Value(rng));
+            SetBase(kind, secondary, tertiary);
         }
 
         // 抽選は1ヶ月に2回（9章: 60秒の月なら開始時と30秒目）。月の長さを変えたシーンでも、月の半分ごとに引く
@@ -251,14 +316,22 @@ namespace Toufuku.Scenery
             return WeatherLottery.TransitionFor(transitionSeconds, DrawIntervalSeconds());
         }
 
-        void SetBase(WeatherKind kind)
+        void SetBase(WeatherKind kind, WeatherKind secondary = WeatherKind.Clear, WeatherKind tertiary = WeatherKind.Clear)
         {
-            if (kind == BaseWeather) return;
+            if (!WeatherLottery.CanCombine(kind, secondary)) secondary = WeatherKind.Clear;
+            // 3つ目は、2つ目があって、3つのどの2つも重ねられるときだけ
+            if (secondary == WeatherKind.Clear || !WeatherLottery.CanCombine(kind, secondary, tertiary)) tertiary = WeatherKind.Clear;
+            if (kind == BaseWeather && secondary == SecondaryWeather && tertiary == TertiaryWeather) return;
             BaseWeather = kind;
+            SecondaryWeather = secondary;
+            TertiaryWeather = tertiary;
 
+            string label = kind.ToString();
+            if (secondary != WeatherKind.Clear) label += "+" + secondary;
+            if (tertiary != WeatherKind.Clear) label += "+" + tertiary;
             double? at = _session != null ? _session.ElapsedTime : (double?)null;
-            Debug.Log($"[Weather] 天候 → {kind}" + (at.HasValue ? $"（{at.Value:0.000}秒）" : ""));
-            PlaytestLog.Marker("weather", kind.ToString(), at);
+            Debug.Log($"[Weather] 天候 → {label}" + (at.HasValue ? $"（{at.Value:0.000}秒）" : ""));
+            PlaytestLog.Marker("weather", label, at);
             BaseWeatherChanged?.Invoke(kind);
         }
 
@@ -272,11 +345,36 @@ namespace Toufuku.Scenery
 
         WeatherLook ComposeLook()
         {
-            WeatherLook look = WeatherLook.None;
-            if (_blend.Rain > 0f) look = WeatherLook.Blend(look, rainLook, _blend.Rain);
-            if (_blend.Wind > 0f) look = WeatherLook.Blend(look, windLook, _blend.Wind);
-            if (_blend.Snow > 0f) look = WeatherLook.Blend(look, snowLook, _blend.Snow);
-            return look;
+            // 複合天候や切り替えの途中では、いくつかの天候の補正を強さの重みで混ぜる
+            _weights[0] = 0f;
+            for (int i = 1; i < WeatherBlend.KindCount; i++)
+            {
+                var kind = (WeatherKind)i;
+                _weights[i] = _blend.Of(kind);
+                if (_weights[i] > 0f) _looks[i] = LookFor(kind);
+            }
+            WeatherLook look = WeatherLook.Combine(_looks, _weights);
+
+            // 稲光は、色やフォグは変えずに、明るさだけを一瞬足す
+            if (_lightning == null) _lightning = GetComponentInChildren<WeatherLightning>();
+            return _lightning != null ? look.WithFlash(_lightning.Flash) : look;
+        }
+
+        WeatherLook LookFor(WeatherKind kind)
+        {
+            switch (kind)
+            {
+                case WeatherKind.Rain: return rainLook;
+                case WeatherKind.Wind: return windLook;
+                case WeatherKind.Snow: return snowLook;
+                case WeatherKind.Thunderstorm: return thunderstormLook;
+                case WeatherKind.Sunshower: return sunshowerLook;
+                case WeatherKind.Fog: return fogLook;
+                case WeatherKind.AutumnLeaves: return autumnLeavesLook;
+                case WeatherKind.Blizzard: return blizzardLook;
+                case WeatherKind.Fireflies: return firefliesLook;
+                default: return WeatherLook.None;
+            }
         }
 
         void HandleDebugKeys()
@@ -284,9 +382,38 @@ namespace Toufuku.Scenery
             if (!debugKeys || !(Application.isEditor || Debug.isDebugBuild)) return;
             if (debugModifier != KeyCode.None && !Input.GetKey(debugModifier)) return;
             if (Input.GetKeyDown(clearKey)) SetWeather(WeatherKind.Clear);
-            else if (Input.GetKeyDown(rainKey)) SetWeather(WeatherKind.Rain);
-            else if (Input.GetKeyDown(windKey)) SetWeather(WeatherKind.Wind);
-            else if (Input.GetKeyDown(snowKey)) SetWeather(WeatherKind.Snow);
+            else if (Input.GetKeyDown(nextKey)) SetWeather(Cycle(BaseWeather, 1));
+            else if (Input.GetKeyDown(previousKey)) SetWeather(Cycle(BaseWeather, -1));
+            else if (Input.GetKeyDown(secondaryKey)) SetWeather(BaseWeather, false, NextSecondary(BaseWeather, SecondaryWeather));
+            else if (Input.GetKeyDown(tertiaryKey))
+                SetWeather(BaseWeather, false, SecondaryWeather, NextTertiary(BaseWeather, SecondaryWeather, TertiaryWeather));
+        }
+
+        // 重ねる3つ目の天候を次へ送る。2つ目がなければ重ねない。ひとまわりしたら Clear
+        public static WeatherKind NextTertiary(WeatherKind primary, WeatherKind secondary, WeatherKind current)
+        {
+            if (secondary == WeatherKind.Clear) return WeatherKind.Clear;
+            for (int i = (int)current + 1; i < WeatherBlend.KindCount; i++)
+            {
+                var kind = (WeatherKind)i;
+                if (WeatherLottery.CanCombine(primary, kind) && WeatherLottery.CanCombine(secondary, kind)) return kind;
+            }
+            return WeatherKind.Clear;
+        }
+
+        // 重ねる2つ目の天候を次へ送る。primary に重ねられないものは飛ばす。ひとまわりしたら Clear（重ねない）
+        public static WeatherKind NextSecondary(WeatherKind primary, WeatherKind current)
+        {
+            for (int i = (int)current + 1; i < WeatherBlend.KindCount; i++)
+                if (WeatherLottery.CanCombine(primary, (WeatherKind)i)) return (WeatherKind)i;
+            return WeatherKind.Clear;
+        }
+
+        // 天候を step だけ先へ（マイナスなら前へ）送る。最後の次は晴にもどる
+        public static WeatherKind Cycle(WeatherKind kind, int step)
+        {
+            int n = WeatherBlend.KindCount;
+            return (WeatherKind)((((int)kind + step) % n + n) % n);
         }
     }
 }

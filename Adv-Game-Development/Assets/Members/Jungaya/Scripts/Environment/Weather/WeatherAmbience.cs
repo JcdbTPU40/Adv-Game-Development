@@ -22,17 +22,23 @@ namespace Toufuku.Scenery
         [SerializeField] AudioClip rainClip;
         [SerializeField] AudioClip windClip;
         [SerializeField] AudioClip snowClip;
+        [Tooltip("吹雪の音。空なら鳴らさない（風と雪の音だけ）。")]
+        [SerializeField] AudioClip blizzardClip;
+        [Tooltip("蛍が出ているときの、夜の虫の声。空なら鳴らさない。")]
+        [SerializeField] AudioClip firefliesClip;
 
         [Header("音量")]
-        [SerializeField, Range(0f, 1f)] float rainVolume = 0.32f;
-        [SerializeField, Range(0f, 1f)] float windVolume = 0.38f;
+        [SerializeField, Range(0f, 1f)] float rainVolume = 0.42f;
+        [SerializeField, Range(0f, 1f)] float windVolume = 0.48f;
         [SerializeField, Range(0f, 1f)] float snowVolume = 0.16f;
+        [SerializeField, Range(0f, 1f)] float blizzardVolume = 0.4f;
+        [SerializeField, Range(0f, 1f)] float firefliesVolume = 0.3f;
 
         const int SampleRate = 44100;
         const float LoopSeconds = 8f;
         const float CrossfadeSeconds = 0.75f;
 
-        AudioSource _rain, _wind, _snow;
+        AudioSource _rain, _wind, _snow, _blizzard, _fireflies;
 
         void Awake()
         {
@@ -45,6 +51,9 @@ namespace Toufuku.Scenery
             Apply(ref _rain, "Ambience_Rain", weather.Rain * rainVolume, ref rainClip, RainLoop);
             Apply(ref _wind, "Ambience_Wind", weather.Wind * windVolume, ref windClip, WindLoop);
             Apply(ref _snow, "Ambience_Snow", weather.Snow * snowVolume, ref snowClip, SnowLoop);
+            // この2つは素材があるときだけ鳴らす
+            Apply(ref _blizzard, "Ambience_Blizzard", weather.Blizzard * blizzardVolume, ref blizzardClip, null);
+            Apply(ref _fireflies, "Ambience_Fireflies", weather.Fireflies * firefliesVolume, ref firefliesClip, null);
         }
 
         void Apply(ref AudioSource source, string name, float volume, ref AudioClip clip, Func<AudioClip> makeClip)
@@ -57,6 +66,7 @@ namespace Toufuku.Scenery
 
             if (source == null)
             {
+                if (clip == null && makeClip == null) return;
                 if (clip == null) clip = makeClip();
                 var go = new GameObject(name);
                 go.transform.SetParent(transform, false);
