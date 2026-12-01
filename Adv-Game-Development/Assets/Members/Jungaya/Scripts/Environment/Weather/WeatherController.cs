@@ -175,6 +175,15 @@ namespace Toufuku.Scenery
             if (dayCycle != null) dayCycle.Weather = ComposeLook();
         }
 
+        // ステージの天候の決まり（StageRuntime が入れる）。null なら、Inspector の comboChance・tripleChance と月の表のまま
+        public WeatherStageRule StageRule { get; private set; }
+
+        // ステージの天候の決まりを入れる。抽選（Lottery）のときだけ効く。null でもとにもどす
+        public void ApplyStageRule(WeatherStageRule rule)
+        {
+            StageRule = rule;
+        }
+
         // 天候を手で決める（Lottery のときは次の抽選で上書きされる）。instant なら遷移なしで切り替える
         // secondary・tertiary は、いっしょに重ねる2つ目・3つ目の天候（複合天候）。重ねられない組み合わせなら、そのぶんは重ねない
         public void SetWeather(WeatherKind kind, bool instant = false, WeatherKind secondary = WeatherKind.Clear,
@@ -292,13 +301,21 @@ namespace Toufuku.Scenery
             // 同じ乱数から順に引く: 天候 → 2つ目を重ねるか → 2つ目 → 3つ目を重ねるか → 3つ目（計測プレイでは、同じシードなら同じ結果になる）
             DeterministicRandom rng = PlaytestRandom.TryFor(PlaytestStreams.Weather, draw);
             int month = _session.CurrentMonth;
-            WeatherKind kind = WeatherLottery.Pick(month, PlaytestRandom.Value(rng));
+            // ステージの決まりがあれば、出やすさ・激しさ・重なりやすさはそちらで決める
+            WeatherStageRule rule = StageRule;
+            bool severe = rule == null || rule.allowSevere;
+            float combo = rule != null ? rule.comboChance : comboChance;
+            float triple = rule != null ? rule.tripleChance : tripleChance;
+
+            WeatherKind kind = rule != null
+                ? WeatherLottery.Pick(month, PlaytestRandom.Value(rng), rule)
+                : WeatherLottery.Pick(month, PlaytestRandom.Value(rng));
             WeatherKind secondary = WeatherKind.Clear;
-            if (kind != WeatherKind.Clear && PlaytestRandom.Value(rng) < comboChance)
-                secondary = WeatherLottery.PickSecondary(month, kind, PlaytestRandom.Value(rng));
+            if (kind != WeatherKind.Clear && PlaytestRandom.Value(rng) < combo)
+                secondary = WeatherLottery.PickSecondary(month, kind, PlaytestRandom.Value(rng), severe);
             WeatherKind tertiary = WeatherKind.Clear;
-            if (secondary != WeatherKind.Clear && PlaytestRandom.Value(rng) < tripleChance)
-                tertiary = WeatherLottery.PickTertiary(month, kind, secondary, PlaytestRandom.Value(rng));
+            if (secondary != WeatherKind.Clear && PlaytestRandom.Value(rng) < triple)
+                tertiary = WeatherLottery.PickTertiary(month, kind, secondary, PlaytestRandom.Value(rng), severe);
             SetBase(kind, secondary, tertiary);
         }
 

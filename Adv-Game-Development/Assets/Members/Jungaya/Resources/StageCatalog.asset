@@ -1,0 +1,231 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe054b0412a2b404a920379b447d9028, type: 3}
+  m_Name: StageCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::Toufuku.Menu.StageCatalog
+  stages:
+  - info:
+      id: 1-1
+      label: 1-1
+      title: "\u671D\u306E\u53C2\u9053"
+      description: "\u306F\u3058\u3081\u3066\u306E\u304A\u53C2\u308A\u3002\u5927\u5E63\u306E\u632F\u308A\u65B9\u3068\u3001\u304A\u5B88\u308A\u306E\u6295\u3052\u65B9\u3092\u899A\u3048\u3088\u3046\u3002"
+      sceneName: GameScene
+    dayStartOffset01: 0
+    timetable:
+      baseCap: 5
+      maxTotalCap: 8
+      waveRampSeconds: 5
+      waveNormalBonus: 15
+      smallWave:
+        startSeconds: 40
+        durationSeconds: 15
+        added: 1
+      middleWave:
+        startSeconds: 80
+        durationSeconds: 25
+        added: 2
+      finalWaveStartSeconds: 140
+      finalWaveDurationSeconds: 40
+      finalWaveAdd: 3
+      greedyUnlockSeconds: 900
+      distantUnlockSeconds: 901
+      movingUnlockSeconds: 902
+      bossUnlockSeconds: 120
+      bossEnabled: 0
+      secondsPerMonth: 60
+      juneWeights:
+        normal: 55
+        moving: 0
+        distant: 15
+        greedy: 30
+        boss: 0
+      novemberWeights:
+        normal: 45
+        moving: 30
+        distant: 15
+        greedy: 10
+        boss: 0
+      januaryWeights:
+        normal: 55
+        moving: 10
+        distant: 15
+        greedy: 15
+        boss: 5
+    weather:
+      weatherChance: 0
+      allowSevere: 0
+      thunderstormChance: 0
+      comboChance: 0
+      tripleChance: 0
+    decorPrefab: {fileID: 0}
+  - info:
+      id: 1-2
+      label: 1-2
+      title: "\u663C\u306E\u5883\u5185"
+      description: "\u53C2\u62DD\u5BA2\u304C\u3075\u3048\u3066\u304F\u308B\u3002\u9858\u3044\u306E\u8272\u3092\u898B\u5206\u3051\u3066\u3001\u3059\u3070\u3084\u304F\u5C4A\u3051\u3088\u3046\u3002"
+      sceneName: GameScene
+    dayStartOffset01: 0.05
+    timetable:
+      baseCap: 7
+      maxTotalCap: 11
+      waveRampSeconds: 5
+      waveNormalBonus: 15
+      smallWave:
+        startSeconds: 40
+        durationSeconds: 15
+        added: 2
+      middleWave:
+        startSeconds: 80
+        durationSeconds: 25
+        added: 3
+      finalWaveStartSeconds: 140
+      finalWaveDurationSeconds: 40
+      finalWaveAdd: 4
+      greedyUnlockSeconds: 38
+      distantUnlockSeconds: 901
+      movingUnlockSeconds: 902
+      bossUnlockSeconds: 120
+      bossEnabled: 0
+      secondsPerMonth: 60
+      juneWeights:
+        normal: 55
+        moving: 0
+        distant: 15
+        greedy: 30
+        boss: 0
+      novemberWeights:
+        normal: 45
+        moving: 30
+        distant: 15
+        greedy: 10
+        boss: 0
+      januaryWeights:
+        normal: 55
+        moving: 10
+        distant: 15
+        greedy: 15
+        boss: 5
+    weather:
+      weatherChance: 0.4
+      allowSevere: 1
+      thunderstormChance: 0.2
+      comboChance: 0.3
+      tripleChance: 0
+    decorPrefab: {fileID: 1089123114695372143, guid: ff1ac0ee8cc84af419eba69458f076ca, type: 3}
+  - info:
+      id: 1-3
+      label: 1-3
+      title: "\u5915\u66AE\u308C\u306E\u7E01\u65E5"
+      description: "\u9060\u304F\u306E\u5BA2\u3084\u6B69\u304F\u5BA2\u3082\u3084\u3063\u3066\u304F\u308B\u3002\u7167\u6E96\u3092\u3057\u3063\u304B\u308A\u5408\u308F\u305B\u3088\u3046\u3002"
+      sceneName: GameScene
+    dayStartOffset01: 0.25
+    timetable:
+      baseCap: 9
+      maxTotalCap: 13
+      waveRampSeconds: 5
+      waveNormalBonus: 15
+      smallWave:
+        startSeconds: 40
+        durationSeconds: 15
+        added: 3
+      middleWave:
+        startSeconds: 80
+        durationSeconds: 25
+        added: 4
+      finalWaveStartSeconds: 140
+      finalWaveDurationSeconds: 40
+      finalWaveAdd: 4
+      greedyUnlockSeconds: 38
+      distantUnlockSeconds: 48
+      movingUnlockSeconds: 60
+      bossUnlockSeconds: 120
+      bossEnabled: 0
+      secondsPerMonth: 60
+      juneWeights:
+        normal: 55
+        moving: 0
+        distant: 15
+        greedy: 30
+        boss: 0
+      novemberWeights:
+        normal: 45
+        moving: 30
+        distant: 15
+        greedy: 10
+        boss: 0
+      januaryWeights:
+        normal: 55
+        moving: 10
+        distant: 15
+        greedy: 15
+        boss: 5
+    weather:
+      weatherChance: 0.6
+      allowSevere: 1
+      thunderstormChance: 0.35
+      comboChance: 0.5
+      tripleChance: 0.25
+    decorPrefab: {fileID: 8681077720966853966, guid: 2f25f0cc2c748d44f8edd7564952d34b, type: 3}
+  - info:
+      id: 1-honden
+      label: "\u672C\u6BBF"
+      title: "\u672C\u6BBF\u306E\u5927\u796D"
+      description: "\u4E00\u306E\u9CE5\u5C45\u306E\u3057\u3081\u304F\u304F\u308A\u3002\u5883\u5185\u3044\u3063\u3071\u3044\u306E\u9858\u3044\u3092\u304B\u306A\u3048\u3088\u3046\u3002"
+      sceneName: GameScene
+    dayStartOffset01: 0
+    timetable:
+      baseCap: 10
+      maxTotalCap: 15
+      waveRampSeconds: 5
+      waveNormalBonus: 15
+      smallWave:
+        startSeconds: 40
+        durationSeconds: 15
+        added: 3
+      middleWave:
+        startSeconds: 80
+        durationSeconds: 25
+        added: 5
+      finalWaveStartSeconds: 140
+      finalWaveDurationSeconds: 40
+      finalWaveAdd: 4
+      greedyUnlockSeconds: 38
+      distantUnlockSeconds: 48
+      movingUnlockSeconds: 60
+      bossUnlockSeconds: 120
+      bossEnabled: 0
+      secondsPerMonth: 60
+      juneWeights:
+        normal: 55
+        moving: 0
+        distant: 15
+        greedy: 30
+        boss: 0
+      novemberWeights:
+        normal: 45
+        moving: 30
+        distant: 15
+        greedy: 10
+        boss: 0
+      januaryWeights:
+        normal: 55
+        moving: 10
+        distant: 15
+        greedy: 15
+        boss: 5
+    weather:
+      weatherChance: 0.85
+      allowSevere: 1
+      thunderstormChance: 0.5
+      comboChance: 0.7
+      tripleChance: 0.5
+    decorPrefab: {fileID: 3277106741671212268, guid: 5797162dcbc6eec4995bfae1d285bac0, type: 3}

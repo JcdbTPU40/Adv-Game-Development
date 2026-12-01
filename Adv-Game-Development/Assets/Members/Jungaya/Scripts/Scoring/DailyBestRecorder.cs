@@ -4,7 +4,8 @@ using UnityEngine;
 /*
     今日のベストスコアを、スコアが固定されたときに登録するクラス（#61）
 
-    ・ScoreManager.onScoreLocked（3:00 のあと受理済みの弾がぜんぶ落ちた）で、そのプレイの縁を DailyBestScore に登録する
+    ・ScoreManager.onScoreLocked（3:00 のあと受理済みの弾がぜんぶ落ちた）で、そのプレイの最終スコアを DailyBestScore に登録する
+      最終スコアは、縁にボーナス・倍率・プレイスタイルを積み上げた合計（ResultScore.Total）。リザルトに出る大きい数字と同じ
     ・ScoreBoardHud（プレイ中）と ResultScreen（リザルト）はここから読む。シーンになければ HUD が自動で足す
     ・BestBeforeThisPlay は「このプレイを始めたときのベスト」。プレイ中の HUD は、今の縁がこれをこえたら「更新中」を出す
 */
@@ -34,8 +35,10 @@ public class DailyBestRecorder : MonoBehaviour
     public int BestBeforeThisPlay { get; private set; }
     // さっき固定したプレイでベストを更新したか（リザルトで大きく祝う）
     public bool LastPlayWasNewRecord { get; private set; }
-    // さっき固定したプレイの縁
+    // さっき固定したプレイの最終スコア（ResultScore.Total）
     public int LastSubmittedScore { get; private set; }
+    // さっき固定したプレイの積み上げ（リザルト用）。まだ固定していなければ null
+    public ResultScore LastResult { get; private set; }
 
     DailyBestScore _best;
     bool _subscribed;
@@ -103,12 +106,14 @@ public class DailyBestRecorder : MonoBehaviour
     void OnScoreLocked(int en)
     {
         Init();
-        LastSubmittedScore = en;
-        LastPlayWasNewRecord = _best.Submit(en);
+        LastResult = ResultScore.FromCurrent();
+        int total = LastResult.Total;
+        LastSubmittedScore = total;
+        LastPlayWasNewRecord = _best.Submit(total);
         TodayBest = _best.TodayBest;
         Debug.Log(LastPlayWasNewRecord
-            ? $"[DailyBest] 今日のベスト更新！ {BestBeforeThisPlay} → {TodayBest}"
-            : $"[DailyBest] 今日のベスト {TodayBest}（今回 {en}）");
+            ? $"[DailyBest] 今日のベスト更新！ {BestBeforeThisPlay} → {TodayBest}（縁 {en}）"
+            : $"[DailyBest] 今日のベスト {TodayBest}（今回 {total} / 縁 {en}）");
         onBestChanged?.Invoke();
     }
 
@@ -118,6 +123,7 @@ public class DailyBestRecorder : MonoBehaviour
         Init();
         LastPlayWasNewRecord = false;
         LastSubmittedScore = 0;
+        LastResult = null;
         TodayBest = _best.TodayBest;
         BestBeforeThisPlay = TodayBest;
         onBestChanged?.Invoke();

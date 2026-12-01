@@ -69,6 +69,13 @@ namespace Toufuku.Scenery
         */
         public WeatherLook Weather { get; set; } = WeatherLook.None;
 
+        // セッション開始の時刻のずれ（ステージごとに StageRuntime が入れる。0 で日の出から）
+        public float SessionOffset01
+        {
+            get => sessionOffset01;
+            set => sessionOffset01 = Mathf.Repeat(value, 1f);
+        }
+
         public float PreviewTime01
         {
             get => previewTime01;

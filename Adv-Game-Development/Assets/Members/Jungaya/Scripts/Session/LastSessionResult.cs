@@ -9,8 +9,12 @@ public static class LastSessionResult
 {
     // 1回でも Capture したか（ResultScene をいきなり開いたときは false）
     public static bool HasValue { get; private set; }
-    // 固定した縁
+    // 固定した縁（通常スコア）
     public static int En { get; private set; }
+    // 縁にボーナス・倍率・プレイスタイルを積み上げた最終スコア（リザルトの大きい数字。今日のベストもこの合計）
+    public static ResultScore Score { get; private set; } = ResultScore.Empty;
+    // 遊んだシーンの名前（リザルトの「次のステージへ」「もう一度」が見る）
+    public static string SceneName { get; private set; } = "";
     // 神社の称号（プレイ中の最高ランク）
     public static ShrineRank MaxRank { get; private set; } = ShrineRank.C;
     // 最大の福の連なり
@@ -28,6 +32,8 @@ public static class LastSessionResult
         DailyBestRecorder best = DailyBestRecorder.Instance;
 
         En = sm != null ? sm.En : 0;
+        Score = best != null && best.LastResult != null ? best.LastResult : ResultScore.FromCurrent();
+        SceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
         MaxCombo = sm != null ? sm.MaxCombo : 0;
         MaxRank = rating != null ? rating.MaxRank : ShrineRank.C;
         TodayBest = best != null ? best.TodayBest : 0;

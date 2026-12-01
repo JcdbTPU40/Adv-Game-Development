@@ -535,5 +535,79 @@ namespace Toufuku.Scenery.Tests
             Assert.AreEqual(0.75f, snowy.r, Eps);
             Assert.AreEqual(1f, snowy.a, Eps);
         }
-    }
+
+        // ---- ステージごとの天候の決まり ----
+
+        [Test]
+        public void ステージの決まり_出る確率が0ならずっと晴()
+        {
+            for (int month = 1; month <= 3; month++)
+                for (float v = 0f; v < 1f; v += 0.05f)
+                    Assert.AreEqual(WeatherKind.Clear, WeatherLottery.Pick(month, v, 0f, true));
+        }
+
+        [Test]
+        public void ステージの決まり_確率より大きい乱数は晴_小さければ晴でない()
+        {
+            Assert.AreEqual(WeatherKind.Clear, WeatherLottery.Pick(1, 0.5f, 0.4f, true));
+            Assert.AreNotEqual(WeatherKind.Clear, WeatherLottery.Pick(1, 0.39f, 0.4f, true));
+            Assert.AreNotEqual(WeatherKind.Clear, WeatherLottery.Pick(1, 0f, 0.4f, true));
+        }
+
+        [Test]
+        public void ステージの決まり_激しい天候なしなら雷雨と吹雪は出ない()
+        {
+            for (int month = 1; month <= 3; month++)
+            {
+                for (float v = 0f; v < 1f; v += 0.01f)
+                {
+                    WeatherKind kind = WeatherLottery.Pick(month, v, 1f, false);
+                    Assert.IsFalse(WeatherLottery.IsSevere(kind), $"{month}月 {v}: {kind}");
+                    Assert.IsFalse(WeatherLottery.IsSevere(WeatherLottery.PickSecondary(month, WeatherKind.Fog, v, false)));
+                }
+            }
+        }
+
+        [Test]
+        public void ステージの決まり_激しい天候ありなら雷雨と吹雪も出る()
+        {
+            bool storm = false, blizzard = false;
+            for (float v = 0f; v < 1f; v += 0.01f)
+            {
+                storm |= WeatherLottery.Pick(1, v, 1f, true) == WeatherKind.Thunderstorm;
+                blizzard |= WeatherLottery.Pick(3, v, 1f, true) == WeatherKind.Blizzard;
+            }
+            Assert.IsTrue(storm);
+            Assert.IsTrue(blizzard);
+        }
+
+        [Test]
+        public void ステージの決まり_雷雨の確率は_どの月でも効く()
+        {
+            var rule = new WeatherStageRule { weatherChance = 0.5f, allowSevere = true, thunderstormChance = 0.3f };
+            for (int month = 1; month <= 3; month++)
+            {
+                Assert.AreEqual(WeatherKind.Thunderstorm, WeatherLottery.Pick(month, 0f, rule));
+                Assert.AreEqual(WeatherKind.Thunderstorm, WeatherLottery.Pick(month, 0.29f, rule));
+            }
+            // 11月・1月の表には雷雨がないので、雷雨のはばをこえたら雷雨にはならない
+            for (float v = 0.3f; v < 1f; v += 0.01f)
+            {
+                Assert.AreNotEqual(WeatherKind.Thunderstorm, WeatherLottery.Pick(2, v, rule));
+                Assert.AreNotEqual(WeatherKind.Thunderstorm, WeatherLottery.Pick(3, v, rule));
+            }
+            // 残りのはばの上のほうは晴（0.3 + 0.7 × 0.5 = 0.65 から上）
+            Assert.AreEqual(WeatherKind.Clear, WeatherLottery.Pick(2, 0.7f, rule));
+            Assert.AreNotEqual(WeatherKind.Clear, WeatherLottery.Pick(2, 0.6f, rule));
+        }
+
+        [Test]
+        public void ステージの決まり_激しい天候なしなら_雷雨の確率は効かない()
+        {
+            var rule = new WeatherStageRule { weatherChance = 1f, allowSevere = false, thunderstormChance = 1f };
+            for (int month = 1; month <= 3; month++)
+                for (float v = 0f; v < 1f; v += 0.01f)
+                    Assert.AreNotEqual(WeatherKind.Thunderstorm, WeatherLottery.Pick(month, v, rule));
+        }
+}
 }

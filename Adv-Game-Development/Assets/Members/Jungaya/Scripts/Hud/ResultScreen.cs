@@ -11,7 +11,8 @@ namespace Toufuku.Hud
 
         ・GameSession がスコアを固定した（IsFinished）ら出す。3:00 のあと受理済みの弾を待っている間はまだ出さない
         ・出すもの
-            縁: 固定した値（3:00 をまたいだ弾の救済得点まで入った値）
+            縁: 固定した値（3:00 をまたいだ弾の救済得点まで入った値）に、ボーナス・倍率・プレイスタイルを積み上げた合計（ResultScore）
+                 通常の縁 → ボーナス → 倍率 → プレイスタイル の順に1行ずつ出して、合計を数え上げる。今日のベストもこの合計
             神社の称号: プレイ中の最高ランク（最終ランクではない。終盤の負荷ウェーブで評価が下がっても達成の記録を消さない）
             今日のベスト: 今回で更新したら大きく祝う
             最大の福の連なり
@@ -20,6 +21,9 @@ namespace Toufuku.Hud
             画面は、子に ResultScreenView が置いてあればそれを使う。なければ viewPrefab、それも空なら Resources の ResultScreenView を出す
             （だから、シーンの空の GameObject にこのスクリプトを付けるだけで動く）
             出した画面の名前は ResultScreenCanvas にする（小林さんのスクリプトが、この名前で中の部品を探している）
+        ・ボタンは2つ
+            「次のステージへ」: ステージの一覧（StageCatalog）で、今遊んだステージの次を始める（StageRuntime にたのんで、プレイのシーンを開く）
+                次がない（最後のステージ・一覧がない）ときは「もう一度」になって、同じステージを遊びなおす
         ・ボタン「タイトルへ」でタイトルのシーンへもどる（ゲームショウで次の人に交代するため）
             もどる先は、シーンに ExhibitAutoReturn があればそちらの titleSceneName（自動復帰と同じ所）。なければ titleSceneName
             どちらも開けないとき（テスト用のシーンなど）は、前と同じ「もう一度」になる
@@ -49,11 +53,17 @@ namespace Toufuku.Hud
         [Tooltip("もどる先のシーン名。シーンに ExhibitAutoReturn があれば、そちらの titleSceneName を使う")]
         [SerializeField] string titleSceneName = "Start";
 
+        [Header("ボタン「次のステージへ」（次のステージは StageCatalog の順番）")]
+        [SerializeField] string nextStageLabel = "次のステージへ";
+        [SerializeField] string retryLabel = "もう一度";
+
         ResultScreenView _view;
         bool _shown;
 
         // 確認用: 表示した値
+        // 大きい数字に出す最終スコア（積み上げた合計）
         public int ShownEn { get; private set; }
+        public ResultScore ShownScore { get; private set; }
         public ShrineRank ShownTitle { get; private set; }
         public bool ShownNewRecord { get; private set; }
         public string BestText => _view != null ? _view.BestText : null;
@@ -81,6 +91,7 @@ namespace Toufuku.Hud
             if (font != null)
                 foreach (Text text in _view.GetComponentsInChildren<Text>(true)) text.font = font;
             _view.NextPressed += OnNext;
+            _view.StagePressed += OnStage;
             _view.gameObject.SetActive(false);
         }
 
@@ -126,25 +137,64 @@ namespace Toufuku.Hud
         {
             if (showLastResult)
             {
-                Fill(LastSessionResult.En, LastSessionResult.MaxRank, LastSessionResult.NewRecord,
-                    LastSessionResult.TodayBest, LastSessionResult.MaxCombo);
+                Fill(LastSessionResult.Score, LastSessionResult.NewRecord, LastSessionResult.TodayBest);
                 return;
             }
 
-            ScoreManager sm = ScoreManager.Instance;
-            ShrineRating rating = ShrineRating.Instance;
             DailyBestRecorder best = DailyBestRecorder.Instance;
-
-            Fill(sm != null ? sm.En : 0, rating != null ? rating.MaxRank : ShrineRank.C, best != null && best.LastPlayWasNewRecord,
-                best != null ? best.TodayBest : 0, sm != null ? sm.MaxCombo : 0);
+            ResultScore score = best != null && best.LastResult != null ? best.LastResult : ResultScore.FromCurrent();
+            Fill(score, best != null && best.LastPlayWasNewRecord, best != null ? best.TodayBest : 0);
         }
 
-        void Fill(int en, ShrineRank title, bool newRecord, int todayBest, int maxCombo)
+        void Fill(ResultScore score, bool newRecord, int todayBest)
         {
-            ShownEn = en;
-            ShownTitle = title;
+            ShownScore = score;
+            ShownEn = score.Total;
+            ShownTitle = score.Stats.maxRank;
             ShownNewRecord = newRecord;
-            _view.Fill(en, title, newRecord, todayBest, maxCombo);
+            _view.Fill(score, newRecord, todayBest, StageRuntime.HasNext ? nextStageLabel : retryLabel);
+        }
+
+        // 今遊んだシーンの名前（ResultScene では GameScene で写した名前、同じシーンに重ねて出すときは今のシーン）
+        string PlayedSceneName()
+        {
+            if (showLastResult && LastSessionResult.HasValue) return LastSessionResult.SceneName;
+            return showLastResult ? "" : SceneManager.GetActiveScene().name;
+        }
+
+        // さっき遊んだシーンをもう一度開くときのシーン名。わからなければ retrySceneName
+        string ReplaySceneName()
+        {
+            string played = PlayedSceneName();
+            return !string.IsNullOrEmpty(played) && Application.CanStreamedLevelBeLoaded(played) ? played : retrySceneName;
+        }
+
+        // ボタン: 次のステージへ。次がなければ、もう一度
+        void OnStage()
+        {
+            if (!StageRuntime.HasNext)
+            {
+                Retry();
+                return;
+            }
+
+            int next = StageRuntime.Index + 1;
+            LoadStage(next, StageRuntime.SceneOf(next, ReplaySceneName()), "次のステージへ");
+        }
+
+        // index 番のステージをたのんで、プレイのシーンを開く
+        void LoadStage(int index, string scene, string reason)
+        {
+            if (string.IsNullOrEmpty(scene) || !Application.CanStreamedLevelBeLoaded(scene))
+            {
+                Debug.LogWarning($"[ResultScreen] {reason}: シーン「{scene}」が Build Settings にありません", this);
+                return;
+            }
+
+            Debug.Log($"[ResultScreen] {reason} → {scene}（ステージ {index + 1}番目）", this);
+            StageRuntime.Request(index);
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(scene, LoadSceneMode.Single);
         }
 
         // ボタン: タイトルへ。もどれなければ、もう一度
@@ -168,12 +218,8 @@ namespace Toufuku.Hud
         {
             if (showLastResult)
             {
-                if (string.IsNullOrEmpty(retrySceneName) || !Application.CanStreamedLevelBeLoaded(retrySceneName))
-                {
-                    Debug.LogWarning($"[ResultScreen] 「もう一度」のシーン「{retrySceneName}」が Build Settings にありません", this);
-                    return;
-                }
-                SceneManager.LoadScene(retrySceneName, LoadSceneMode.Single);
+                // さっき遊んだステージをもう一度
+                LoadStage(StageRuntime.Index, ReplaySceneName(), "もう一度");
                 return;
             }
 
