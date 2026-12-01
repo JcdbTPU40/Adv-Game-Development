@@ -32,9 +32,9 @@ namespace Toufuku.Scenery
         [SerializeField] Transform searchRoot;
         [SerializeField] List<Rule> rules = new List<Rule>
         {
-            new Rule { namePrefix = "CedarTree", leanDegrees = 1.2f, swayDegrees = 1f, swaysPerSecond = 0.35f },
-            new Rule { namePrefix = "Shrub", leanDegrees = 3f, swayDegrees = 2.5f, swaysPerSecond = 0.8f },
-            new Rule { namePrefix = "GrassTuft", leanDegrees = 7f, swayDegrees = 5f, swaysPerSecond = 1.3f },
+            new Rule { namePrefix = "CedarTree", leanDegrees = 2.2f, swayDegrees = 1.8f, swaysPerSecond = 0.35f },
+            new Rule { namePrefix = "Shrub", leanDegrees = 5f, swayDegrees = 4.5f, swaysPerSecond = 0.8f },
+            new Rule { namePrefix = "GrassTuft", leanDegrees = 12f, swayDegrees = 9f, swaysPerSecond = 1.3f },
             new Rule { namePrefix = "Shide", leanDegrees = 22f, swayDegrees = 14f, swaysPerSecond = 1.6f },
             new Rule { namePrefix = "Fukinagashi", leanDegrees = 35f, swayDegrees = 10f, swaysPerSecond = 1.2f },
         };

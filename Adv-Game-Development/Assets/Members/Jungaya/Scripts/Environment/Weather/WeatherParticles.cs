@@ -4,12 +4,14 @@ using UnityEngine;
 namespace Toufuku.Scenery
 {
     /*
-        雨粒・波紋・雪・風に舞う葉・風のすじのパーティクル（企画書 v8 9章の天候オーバーレイ）。当たり判定・得点とは無関係
+        雨粒・波紋・雪・風に舞う葉・風のすじ・霧のもや・紅葉・吹雪・蛍のパーティクル（企画書 v8 9章の天候オーバーレイ）。当たり判定・得点とは無関係
 
         ・ParticleSystem と粒の絵（すじ・輪・葉）は実行中に作る。デザイン班の素材が来たら、この部品ごと差しかえる
-        ・粒は2層に分ける
-            奥の層: 客がいる範囲より奥（鳥居・森のほう）。濃く降らせる
-            手前の層: カメラから客までの範囲。うすく、少なく（9章「参拝客と輪郭の手前には濃い雨粒を描かない」）
+        ・粒は2層に分ける（量と濃さを別々に決められる）
+            奥の層: 客がいる範囲より奥（鳥居・森のほう）
+            手前の層: 客がいる範囲からカメラの後ろまで。画面の手前にも降る
+              9章は「参拝客と輪郭の手前には濃い雨粒を描かない」。輪郭は下の drawBeforeOutline でかならず粒の上になるけど、
+              客の体には粒が重なる。T4 で見づらいと出たら、手前の層の Rate と Alpha を下げる
         ・drawBeforeOutline: 粒を不透明の描画キュー（2500）で描く
             輪郭は不透明の直後（AfterRenderingOpaques）に合成されるので、粒はかならず輪郭の下になる
             ＝ 天候中も輪郭の明度・色・パターンが変わらない（6章・9章、Docs/59 の引き継ぎ事項）
@@ -28,38 +30,75 @@ namespace Toufuku.Scenery
         [Tooltip("奥の層の中心（XZ）と広さ。客がいる範囲（z ≒ 20.7〜36）より奥。")]
         [SerializeField] Vector2 backCenter = new Vector2(0f, -1f);
         [SerializeField] Vector2 backSize = new Vector2(56f, 40f);
-        [Tooltip("手前の層の中心（XZ）と広さ。カメラから客までの範囲。")]
-        [SerializeField] Vector2 frontCenter = new Vector2(0f, 30f);
-        [SerializeField] Vector2 frontSize = new Vector2(26f, 22f);
+        [Tooltip("手前の層の中心（XZ）と広さ。客がいる範囲からカメラの後ろまで。")]
+        [SerializeField] Vector2 frontCenter = new Vector2(0f, 33f);
+        [SerializeField] Vector2 frontSize = new Vector2(34f, 30f);
         [SerializeField, Min(1f)] float spawnHeight = 13f;
 
         [Header("雨")]
-        [SerializeField, Min(0f)] float rainBackRate = 1900f;
-        [SerializeField, Min(0f)] float rainFrontRate = 110f;
-        [SerializeField, Min(1f)] float rainSpeed = 17f;
-        [SerializeField] Color rainColor = new Color(0.8f, 0.86f, 0.94f, 0.62f);
+        [SerializeField, Min(0f)] float rainBackRate = 3600f;
+        [SerializeField, Min(0f)] float rainFrontRate = 1300f;
+        [SerializeField, Min(1f)] float rainSpeed = 21f;
+        [SerializeField] Color rainColor = new Color(0.82f, 0.88f, 0.96f, 0.75f);
         [Tooltip("手前の層の不透明度にかける倍率。")]
-        [SerializeField, Range(0f, 1f)] float rainFrontAlpha = 0.3f;
+        [SerializeField, Range(0f, 1f)] float rainFrontAlpha = 0.8f;
+        [Tooltip("雨を横へ流す速さ（m/秒）。風の向きへななめに降る。見た目だけで、弾道には使わない。")]
+        [SerializeField, Min(0f)] float rainSlant = 4f;
         [Tooltip("地面の波紋（1秒あたり）。地面にはりついた輪なので、客を隠さない。")]
-        [SerializeField, Min(0f)] float rippleBackRate = 260f;
-        [SerializeField, Min(0f)] float rippleFrontRate = 110f;
+        [SerializeField, Min(0f)] float rippleBackRate = 520f;
+        [SerializeField, Min(0f)] float rippleFrontRate = 420f;
         [SerializeField] Color rippleColor = new Color(0.85f, 0.9f, 0.96f, 0.5f);
 
         [Header("雪")]
-        [SerializeField, Min(0f)] float snowBackRate = 520f;
-        [SerializeField, Min(0f)] float snowFrontRate = 30f;
-        [SerializeField, Min(0.1f)] float snowSpeed = 1.5f;
+        [SerializeField, Min(0f)] float snowBackRate = 1100f;
+        [SerializeField, Min(0f)] float snowFrontRate = 480f;
+        [SerializeField, Min(0.1f)] float snowSpeed = 2.2f;
         [SerializeField] Color snowColor = new Color(0.96f, 0.97f, 1f, 0.85f);
-        [SerializeField, Range(0f, 1f)] float snowFrontAlpha = 0.35f;
+        [SerializeField, Range(0f, 1f)] float snowFrontAlpha = 0.9f;
+        [Tooltip("雪を横へ流す速さ（m/秒）。")]
+        [SerializeField, Min(0f)] float snowDrift = 1.4f;
 
         [Header("風（舞う葉と、風のすじ）")]
-        [SerializeField, Min(0f)] float leafRate = 45f;
-        [SerializeField, Min(0.1f)] float leafSpeed = 9f;
+        [SerializeField, Min(0f)] float leafRate = 190f;
+        [SerializeField, Min(0.1f)] float leafSpeed = 12f;
         [SerializeField] Color leafColorA = new Color(0.62f, 0.4f, 0.14f, 0.95f);
         [SerializeField] Color leafColorB = new Color(0.8f, 0.63f, 0.2f, 0.95f);
-        [SerializeField, Min(0f)] float gustRate = 7f;
+        [SerializeField, Min(0f)] float gustRate = 34f;
+        [Tooltip("手前の層（客がいる範囲からカメラまで）に出す葉とすじ（1秒あたり）。")]
+        [SerializeField, Min(0f)] float leafFrontRate = 85f;
+        [SerializeField, Min(0f)] float gustFrontRate = 16f;
         [SerializeField, Min(0.1f)] float gustSpeed = 24f;
-        [SerializeField] Color gustColor = new Color(1f, 1f, 1f, 0.22f);
+        [SerializeField] Color gustColor = new Color(1f, 1f, 1f, 0.5f);
+
+        [Header("天気雨（雨粒を光らせる色）")]
+        [SerializeField] Color sunshowerRainColor = new Color(1f, 0.95f, 0.7f, 1f);
+
+        [Header("霧（ただよう白いもや）")]
+        [Tooltip("同時に出ているもやの数のめやす（奥／手前）。")]
+        [SerializeField, Min(0f)] float mistBackCount = 70f;
+        [SerializeField, Min(0f)] float mistFrontCount = 22f;
+        [SerializeField] Color mistColor = new Color(0.9f, 0.92f, 0.95f, 0.11f);
+        [SerializeField, Range(0f, 1f)] float mistFrontAlpha = 0.65f;
+
+        [Header("紅葉吹雪（舞い落ちる葉）")]
+        [SerializeField, Min(0f)] float fallLeafBackRate = 260f;
+        [SerializeField, Min(0f)] float fallLeafFrontRate = 110f;
+        [SerializeField, Min(0.1f)] float fallLeafSpeed = 1.4f;
+        [SerializeField] Color fallLeafColorA = new Color(0.8f, 0.2f, 0.1f, 0.95f);
+        [SerializeField] Color fallLeafColorB = new Color(0.93f, 0.68f, 0.14f, 0.95f);
+
+        [Header("吹雪（横なぐりの雪）")]
+        [SerializeField, Min(0f)] float blizzardBackRate = 560f;
+        [SerializeField, Min(0f)] float blizzardFrontRate = 260f;
+        [SerializeField, Min(0.1f)] float blizzardSpeed = 15f;
+
+        [Header("蛍")]
+        [SerializeField, Min(0f)] float fireflyBackRate = 24f;
+        [SerializeField, Min(0f)] float fireflyFrontRate = 8f;
+        [Tooltip("輪郭の緑・金とまぎれないように、彩度を落とした黄緑にする。")]
+        [SerializeField] Color fireflyColor = new Color(0.82f, 1f, 0.55f, 1f);
+        [Tooltip("昼に見える割合。蛍は暗いときにいちばんよく見える。")]
+        [SerializeField, Range(0f, 1f)] float fireflyDayVisibility = 0.15f;
 
         [Header("夜の明るさ")]
         [Tooltip("粒は光を受けないマテリアルなので、環境光の明るさに合わせて色を暗くする。夜でもこの割合までは残す。")]
@@ -72,6 +111,7 @@ namespace Toufuku.Scenery
             public float appliedRate = -1f;
             public ParticleSystem.MinMaxGradient baseColor;
             public float appliedBrightness = -1f;
+            public float appliedTint = -1f;
         }
 
         static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
@@ -80,7 +120,7 @@ namespace Toufuku.Scenery
 
         readonly List<Object> _owned = new List<Object>();
         Material _dotMaterial, _streakMaterial, _ringMaterial, _leafMaterial;
-        Layer[] _rain, _snow, _wind;
+        Layer[] _rain, _snow, _wind, _mist, _fallLeaves, _blizzard, _fireflies;
 
         void Awake()
         {
@@ -103,10 +143,28 @@ namespace Toufuku.Scenery
             if (weather.Snow > 0f && _snow == null) _snow = BuildSnow();
             if (weather.Wind > 0f && _wind == null) _wind = BuildWind();
 
-            float brightness = BrightnessFor(RenderSettings.ambientSkyColor.maxColorComponent, nightBrightness);
-            Apply(_rain, weather.Rain, brightness);
+            if (weather.Fog > 0f && _mist == null) _mist = BuildMist();
+            if (weather.Leaves > 0f && _fallLeaves == null) _fallLeaves = BuildFallingLeaves();
+            if (weather.Blizzard > 0f && _blizzard == null) _blizzard = BuildBlizzard();
+            if (weather.Fireflies > 0f && _fireflies == null) _fireflies = BuildFireflies();
+
+            float ambient = RenderSettings.ambientSkyColor.maxColorComponent;
+            float brightness = BrightnessFor(ambient, nightBrightness);
+            // 天気雨のぶんだけ、雨粒を金色がかった明るい色にする
+            Apply(_rain, weather.Rain, brightness, sunshowerRainColor, weather.SunshowerShare);
             Apply(_snow, weather.Snow, brightness);
             Apply(_wind, weather.Wind, brightness);
+            Apply(_mist, weather.Fog, brightness);
+            Apply(_fallLeaves, weather.Leaves, brightness);
+            Apply(_blizzard, weather.Blizzard, brightness);
+            // 蛍は自分で光るので暗くしない。かわりに、明るい時間は数を減らす
+            Apply(_fireflies, weather.Fireflies * FireflyVisibility(ambient, fireflyDayVisibility), 1f);
+        }
+
+        // 蛍の見え方（0〜1）。暗いほどよく見える
+        public static float FireflyVisibility(float ambient, float dayVisibility)
+        {
+            return Mathf.Lerp(1f, dayVisibility, Mathf.InverseLerp(0.12f, 0.5f, ambient));
         }
 
         // 環境光（空の色のいちばん明るい成分）から、粒の色にかける明るさ。昼は 1、夜は nightBrightness
@@ -125,17 +183,35 @@ namespace Toufuku.Scenery
             return two ? new ParticleSystem.MinMaxGradient(a, b) : new ParticleSystem.MinMaxGradient(a);
         }
 
+        // g の色を tint へ amount（0〜1）だけ寄せる。アルファはそのまま
+        static ParticleSystem.MinMaxGradient Tint(ParticleSystem.MinMaxGradient g, Color tint, float amount)
+        {
+            bool two = g.mode == ParticleSystemGradientMode.TwoColors;
+            Color a = two ? g.colorMin : g.color;
+            Color b = two ? g.colorMax : g.color;
+            a = new Color(Mathf.Lerp(a.r, tint.r, amount), Mathf.Lerp(a.g, tint.g, amount), Mathf.Lerp(a.b, tint.b, amount), a.a);
+            b = new Color(Mathf.Lerp(b.r, tint.r, amount), Mathf.Lerp(b.g, tint.g, amount), Mathf.Lerp(b.b, tint.b, amount), b.a);
+            return two ? new ParticleSystem.MinMaxGradient(a, b) : new ParticleSystem.MinMaxGradient(a);
+        }
+
         static void Apply(Layer[] layers, float strength, float brightness)
+        {
+            Apply(layers, strength, brightness, Color.white, 0f);
+        }
+
+        static void Apply(Layer[] layers, float strength, float brightness, Color tint, float tintAmount)
         {
             if (layers == null) return;
             foreach (Layer layer in layers)
             {
-                if (Mathf.Abs(brightness - layer.appliedBrightness) > 0.02f)
+                if (Mathf.Abs(brightness - layer.appliedBrightness) > 0.02f || Mathf.Abs(tintAmount - layer.appliedTint) > 0.02f)
                 {
                     if (layer.appliedBrightness < 0f) layer.baseColor = layer.system.main.startColor;
                     layer.appliedBrightness = brightness;
+                    layer.appliedTint = tintAmount;
                     var main = layer.system.main;
-                    main.startColor = Dim(layer.baseColor, brightness);
+                    ParticleSystem.MinMaxGradient color = tintAmount > 0f ? Tint(layer.baseColor, tint, tintAmount) : layer.baseColor;
+                    main.startColor = Dim(color, brightness);
                 }
 
                 float rate = layer.fullRate * strength;
@@ -166,8 +242,8 @@ namespace Toufuku.Scenery
             front.a *= rainFrontAlpha;
             return new[]
             {
-                BuildFalling("Rain_Back", backCenter, backSize, rainBackRate, rainSpeed, rainColor, 0.04f, 0.06f, true),
-                BuildFalling("Rain_Front", frontCenter, frontSize, rainFrontRate, rainSpeed, front, 0.03f, 0.035f, true),
+                BuildFalling("Rain_Back", backCenter, backSize, rainBackRate, rainSpeed, rainColor, 0.05f, 0.08f, true),
+                BuildFalling("Rain_Front", frontCenter, frontSize, rainFrontRate, rainSpeed, front, 0.04f, 0.065f, true),
                 BuildRipples("Rain_Ripples_Back", backCenter, backSize, rippleBackRate),
                 BuildRipples("Rain_Ripples_Front", frontCenter, frontSize, rippleFrontRate),
             };
@@ -218,15 +294,19 @@ namespace Toufuku.Scenery
             front.a *= snowFrontAlpha;
             return new[]
             {
-                BuildFalling("Snow_Back", backCenter, backSize, snowBackRate, snowSpeed, snowColor, 0.08f, 0.18f, false),
-                BuildFalling("Snow_Front", frontCenter, frontSize, snowFrontRate, snowSpeed, front, 0.05f, 0.1f, false),
+                BuildFalling("Snow_Back", backCenter, backSize, snowBackRate, snowSpeed, snowColor, 0.1f, 0.24f, false),
+                BuildFalling("Snow_Front", frontCenter, frontSize, snowFrontRate, snowSpeed, front, 0.07f, 0.16f, false),
             };
         }
 
+        /*
+            上から落ちてくる粒。streak なら細い線（雨）、そうでなければ丸い粒（雪）
+            material・colorB・drift・spin は、葉のように「別の絵・2色・横流れ・回転」にしたいときだけ入れる
+        */
         Layer BuildFalling(string name, Vector2 centerXZ, Vector2 sizeXZ, float rate, float speed, Color color,
-            float sizeMin, float sizeMax, bool streak)
+            float sizeMin, float sizeMax, bool streak, Material material = null, Color? colorB = null, float drift = -1f, bool spin = false)
         {
-            ParticleSystem ps = CreateSystem(name, streak ? StreakMaterial() : DotMaterial());
+            ParticleSystem ps = CreateSystem(name, material != null ? material : (streak ? StreakMaterial() : DotMaterial()));
             // Box は Transform の前（+Z）へ出すので、真下を向かせる。ローカル Y がワールド Z になる
             ps.transform.localPosition = new Vector3(centerXZ.x, spawnHeight, centerXZ.y);
             ps.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
@@ -239,28 +319,50 @@ namespace Toufuku.Scenery
             main.startLifetime = lifetime;
             main.startSpeed = streak ? new ParticleSystem.MinMaxCurve(speed * 0.9f, speed * 1.1f) : new ParticleSystem.MinMaxCurve(speed * 0.7f, speed * 1.2f);
             main.startSize = new ParticleSystem.MinMaxCurve(sizeMin, sizeMax);
-            main.startColor = color;
+            main.startColor = colorB.HasValue ? new ParticleSystem.MinMaxGradient(color, colorB.Value) : new ParticleSystem.MinMaxGradient(color);
             main.gravityModifier = 0f;
-            main.maxParticles = Mathf.CeilToInt(rate * lifetime * 1.3f) + 16;
+            // 雷雨・吹雪は強さが 1 をこえる（WeatherBlend.StormRain）ので、そのぶん多めに取っておく
+            main.maxParticles = Mathf.CeilToInt(rate * lifetime * 1.7f) + 16;
+            if (spin)
+            {
+                main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+                var rotation = ps.rotationOverLifetime;
+                rotation.enabled = true;
+                rotation.z = new ParticleSystem.MinMaxCurve(-3f, 3f);
+            }
 
             var shape = ps.shape;
             shape.enabled = true;
             shape.shapeType = ParticleSystemShapeType.Box;
             shape.scale = new Vector3(sizeXZ.x, sizeXZ.y, 0.1f);
 
+            // 風の向きへ横に流す（ななめに降る）。流れるぶん、降らせる場所を風上へずらして範囲をそろえる
+            if (drift < 0f) drift = streak ? rainSlant : snowDrift;
+            if (drift > 0f)
+            {
+                Vector3 push = weather.WindDirection * drift;
+                var velocity = ps.velocityOverLifetime;
+                velocity.enabled = true;
+                velocity.space = ParticleSystemSimulationSpace.World;
+                velocity.x = push.x;
+                velocity.y = 0f;
+                velocity.z = push.z;
+                ps.transform.localPosition -= push * (lifetime * 0.5f);
+            }
+
             var renderer = ps.GetComponent<ParticleSystemRenderer>();
             if (streak)
             {
                 renderer.renderMode = ParticleSystemRenderMode.Stretch;
-                renderer.lengthScale = 5f;
-                renderer.velocityScale = 0.028f;
+                renderer.lengthScale = 6f;
+                renderer.velocityScale = 0.03f;
             }
             else
             {
                 renderer.renderMode = ParticleSystemRenderMode.Billboard;
                 var noise = ps.noise;
                 noise.enabled = true;
-                noise.strength = 0.5f;
+                noise.strength = 1f;
                 noise.frequency = 0.25f;
                 noise.scrollSpeed = 0.2f;
 
@@ -273,25 +375,28 @@ namespace Toufuku.Scenery
             return new Layer { system = ps, fullRate = rate };
         }
 
-        // ---- 風: 風の向きへ流れる葉と、白いすじ。客がいる範囲より奥だけ ----
+        // ---- 風: 風の向きへ流れる葉と、白いすじ ----
 
         Layer[] BuildWind()
         {
             return new[]
             {
-                BuildBlown("Wind_Leaves", LeafMaterial(), leafRate, leafSpeed, 0.14f, 0.28f, false),
-                BuildBlown("Wind_Gusts", StreakMaterial(), gustRate, gustSpeed, 0.05f, 0.08f, true),
+                BuildBlown("Wind_Leaves", backCenter, backSize, LeafMaterial(), leafRate, leafSpeed, 0.14f, 0.28f, false),
+                BuildBlown("Wind_Gusts", backCenter, backSize, StreakMaterial(), gustRate, gustSpeed, 0.05f, 0.08f, true),
+                BuildBlown("Wind_Leaves_Front", frontCenter, frontSize, LeafMaterial(), leafFrontRate, leafSpeed, 0.12f, 0.24f, false),
+                BuildBlown("Wind_Gusts_Front", frontCenter, frontSize, StreakMaterial(), gustFrontRate, gustSpeed, 0.04f, 0.07f, true),
             };
         }
 
-        Layer BuildBlown(string name, Material material, float rate, float speed, float sizeMin, float sizeMax, bool streak)
+        Layer BuildBlown(string name, Vector2 centerXZ, Vector2 sizeXZ, Material material, float rate, float speed, float sizeMin, float sizeMax, bool streak,
+            Color? colorA = null, Color? colorB = null)
         {
             ParticleSystem ps = CreateSystem(name, material);
             Vector3 dir = weather.WindDirection;
 
             // 風上の端から、風の向きへ出す
-            float length = backSize.x;
-            Vector3 center = new Vector3(backCenter.x, 3.5f, backCenter.y);
+            float length = sizeXZ.x;
+            Vector3 center = new Vector3(centerXZ.x, 3.5f, centerXZ.y);
             ps.transform.localPosition = center - dir * (length * 0.5f);
             ps.transform.localRotation = Quaternion.LookRotation(dir, Vector3.up);
 
@@ -309,7 +414,7 @@ namespace Toufuku.Scenery
             var shape = ps.shape;
             shape.enabled = true;
             shape.shapeType = ParticleSystemShapeType.Box;
-            shape.scale = new Vector3(backSize.y, 6f, 0.1f);
+            shape.scale = new Vector3(sizeXZ.y, 6f, 0.1f);
 
             var fade = ps.colorOverLifetime;
             fade.enabled = true;
@@ -325,7 +430,7 @@ namespace Toufuku.Scenery
             }
             else
             {
-                main.startColor = new ParticleSystem.MinMaxGradient(leafColorA, leafColorB);
+                main.startColor = new ParticleSystem.MinMaxGradient(colorA ?? leafColorA, colorB ?? leafColorB);
                 main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
                 renderer.renderMode = ParticleSystemRenderMode.Billboard;
 
@@ -343,7 +448,149 @@ namespace Toufuku.Scenery
             return new Layer { system = ps, fullRate = rate };
         }
 
+        // ---- 霧: 大きくてうすい白いもやが、ゆっくり流れる ----
+
+        Layer[] BuildMist()
+        {
+            Color front = mistColor;
+            front.a *= mistFrontAlpha;
+            return new[]
+            {
+                BuildMistLayer("Mist_Back", backCenter, backSize, mistBackCount, mistColor),
+                BuildMistLayer("Mist_Front", frontCenter, frontSize, mistFrontCount, front),
+            };
+        }
+
+        Layer BuildMistLayer(string name, Vector2 centerXZ, Vector2 sizeXZ, float count, Color color)
+        {
+            ParticleSystem ps = CreateSystem(name, DotMaterial());
+            ps.transform.localPosition = new Vector3(centerXZ.x, 1.8f, centerXZ.y);
+
+            const float lifetime = 14f;
+            float rate = count / lifetime;
+            var main = ps.main;
+            main.loop = true;
+            main.playOnAwake = false;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(lifetime * 0.8f, lifetime * 1.2f);
+            main.startSpeed = 0f;
+            main.startSize = new ParticleSystem.MinMaxCurve(7f, 12f);
+            main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+            main.startColor = color;
+            main.gravityModifier = 0f;
+            main.maxParticles = Mathf.CeilToInt(count * 1.6f) + 8;
+
+            var shape = ps.shape;
+            shape.enabled = true;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = new Vector3(sizeXZ.x, 2.6f, sizeXZ.y);
+
+            Vector3 push = weather.WindDirection * 0.5f;
+            var velocity = ps.velocityOverLifetime;
+            velocity.enabled = true;
+            velocity.space = ParticleSystemSimulationSpace.World;
+            velocity.x = push.x;
+            velocity.y = 0f;
+            velocity.z = push.z;
+
+            var fade = ps.colorOverLifetime;
+            fade.enabled = true;
+            fade.color = FadeInOut(0.3f, 0.65f);
+
+            ps.GetComponent<ParticleSystemRenderer>().renderMode = ParticleSystemRenderMode.Billboard;
+            return new Layer { system = ps, fullRate = rate };
+        }
+
+        // ---- 紅葉吹雪: 赤や黄の葉が、くるくる回りながらゆっくり落ちる ----
+
+        Layer[] BuildFallingLeaves()
+        {
+            return new[]
+            {
+                BuildFalling("FallLeaves_Back", backCenter, backSize, fallLeafBackRate, fallLeafSpeed, fallLeafColorA, 0.16f, 0.32f, false,
+                    LeafMaterial(), fallLeafColorB, 0.9f, true),
+                BuildFalling("FallLeaves_Front", frontCenter, frontSize, fallLeafFrontRate, fallLeafSpeed, fallLeafColorA, 0.13f, 0.26f, false,
+                    LeafMaterial(), fallLeafColorB, 0.9f, true),
+            };
+        }
+
+        // ---- 吹雪: 横なぐりに流れる雪（上から降る雪は、雪の層が強くなって受け持つ） ----
+
+        Layer[] BuildBlizzard()
+        {
+            Color front = snowColor;
+            front.a *= snowFrontAlpha;
+            return new[]
+            {
+                BuildBlown("Blizzard_Back", backCenter, backSize, DotMaterial(), blizzardBackRate, blizzardSpeed, 0.08f, 0.2f, false, snowColor, snowColor),
+                BuildBlown("Blizzard_Front", frontCenter, frontSize, DotMaterial(), blizzardFrontRate, blizzardSpeed, 0.06f, 0.14f, false, front, front),
+            };
+        }
+
+        // ---- 蛍: 低い所をふわふわただよって、明るくなったり暗くなったりする ----
+
+        Layer[] BuildFireflies()
+        {
+            return new[]
+            {
+                BuildFireflyLayer("Fireflies_Back", backCenter, backSize, fireflyBackRate),
+                BuildFireflyLayer("Fireflies_Front", frontCenter, frontSize, fireflyFrontRate),
+            };
+        }
+
+        Layer BuildFireflyLayer(string name, Vector2 centerXZ, Vector2 sizeXZ, float rate)
+        {
+            ParticleSystem ps = CreateSystem(name, DotMaterial());
+            ps.transform.localPosition = new Vector3(centerXZ.x, 1.4f, centerXZ.y);
+
+            const float lifetime = 6.5f;
+            var main = ps.main;
+            main.loop = true;
+            main.playOnAwake = false;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(lifetime * 0.75f, lifetime * 1.25f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.05f, 0.3f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.1f, 0.18f);
+            main.startColor = fireflyColor;
+            main.gravityModifier = 0f;
+            main.maxParticles = Mathf.CeilToInt(rate * lifetime * 1.6f) + 8;
+
+            var shape = ps.shape;
+            shape.enabled = true;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = new Vector3(sizeXZ.x, 2.2f, sizeXZ.y);
+            shape.randomDirectionAmount = 1f;
+
+            var noise = ps.noise;
+            noise.enabled = true;
+            noise.strength = 0.7f;
+            noise.frequency = 0.4f;
+            noise.scrollSpeed = 0.3f;
+
+            // ゆっくり2回またたく
+            var g = new Gradient();
+            g.SetKeys(
+                new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                new[]
+                {
+                    new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.15f), new GradientAlphaKey(0.2f, 0.4f),
+                    new GradientAlphaKey(1f, 0.6f), new GradientAlphaKey(0.25f, 0.82f), new GradientAlphaKey(0f, 1f),
+                });
+            var blink = ps.colorOverLifetime;
+            blink.enabled = true;
+            blink.color = new ParticleSystem.MinMaxGradient(g);
+
+            ps.GetComponent<ParticleSystemRenderer>().renderMode = ParticleSystemRenderMode.Billboard;
+            return new Layer { system = ps, fullRate = rate };
+        }
+
         // ---- 共通 ----
+
+        // 稲妻など、ほかの天候の部品が同じ決まり（輪郭より先に描く）のマテリアルを作るときに使う。作ったものはここが持って、最後にこわす
+        public Material CreateOverlayMaterial(string label, Texture2D texture)
+        {
+            return MakeMaterial(label, texture != null ? Own(texture) : null);
+        }
 
         ParticleSystem CreateSystem(string name, Material material)
         {
@@ -468,6 +715,16 @@ namespace Toufuku.Scenery
                 float r = new Vector2(u * 2f - 1f, v * 2f - 1f).magnitude;
                 float d = (r - 0.82f) / 0.07f;
                 return Mathf.Exp(-d * d);
+            });
+        }
+
+        // 稲妻の線: 線の向きにはどこも同じ濃さで、幅の向きだけ両はしへ消える（LineRenderer は U が線の向き、V が幅の向き）
+        public static Texture2D Beam()
+        {
+            return Build("Weather_Beam", 4, 32, (u, v) =>
+            {
+                float across = Mathf.Sin(Mathf.Clamp01(v) * Mathf.PI);
+                return across * across;
             });
         }
 

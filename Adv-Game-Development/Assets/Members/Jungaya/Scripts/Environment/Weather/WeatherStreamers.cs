@@ -50,8 +50,8 @@ namespace Toufuku.Scenery
 
         [Header("なびき方")]
         [Tooltip("大風のときに吹き流しが上がる角度（度。0 で真下、90 で真横）。")]
-        [SerializeField, Range(0f, 90f)] float streamerLift = 74f;
-        [SerializeField, Range(0f, 90f)] float shideLift = 32f;
+        [SerializeField, Range(0f, 90f)] float streamerLift = 82f;
+        [SerializeField, Range(0f, 90f)] float shideLift = 45f;
         [Tooltip("風がないときのゆれ（度）。")]
         [SerializeField, Range(0f, 10f)] float idleSway = 2.5f;
 
@@ -144,7 +144,7 @@ namespace Toufuku.Scenery
                     Vector3 top = polePositions[p] + Vector3.up * (poleHeight - 0.1f - i * streamerWidth * 1.15f);
                     float length = streamerLength * (1f - 0.06f * i);
                     AddChain($"Fukinagashi_{p}_{i}", top, 7, length, streamerWidth, streamerColors[i], 0f,
-                        streamerLift, 9f, 1.1f + 0.07f * i, p * 0.37f + i * 0.21f);
+                        streamerLift, 13f, 1.5f + 0.09f * i, p * 0.37f + i * 0.21f);
                 }
             }
         }
@@ -180,7 +180,7 @@ namespace Toufuku.Scenery
                 float k = shideCount > 1 ? (float)i / (shideCount - 1) - 0.5f : 0f;
                 Vector3 world = new Vector3(b.center.x + k * span, y, b.center.z);
                 AddChain($"Shide_{i}", transform.InverseTransformPoint(world), 4, shideLength, shideWidth, shideColor, shideWidth * 0.5f,
-                    shideLift, 12f, 1.5f, i * 0.31f);
+                    shideLift, 18f, 2f, i * 0.31f);
             }
         }
 

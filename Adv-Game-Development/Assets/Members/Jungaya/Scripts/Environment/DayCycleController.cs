@@ -158,7 +158,7 @@ namespace Toufuku.Scenery
                 sky.SetFloat(AtmosphereId, Mathf.Lerp(a.atmosphereThickness, b.atmosphereThickness, s));
             }
 
-            PracticalLightScale = Mathf.Lerp(a.practicalLightScale, b.practicalLightScale, s);
+            PracticalLightScale = Mathf.Lerp(a.practicalLightScale, b.practicalLightScale, s) + w.practicalLightAdd;
             ApplyNightGlow();
         }
 
