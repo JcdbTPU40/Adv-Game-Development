@@ -33,6 +33,13 @@ public class TimeUpImageDisplay : MonoBehaviour
     [SerializeField, Min(0f)] private float resultScoreStartDelay = 0.25f;
     [SerializeField, Min(0.05f)] private float resultScoreCountDuration = 2f;
 
+    [Header("リザルトランク表示SE")]
+    [SerializeField] private AudioClip resultLowRankRevealSe;
+    [SerializeField] private AudioClip resultRankRevealSe;
+    [SerializeField, Min(0f)] private float resultRankRevealDelay = 2.36f;
+    [SerializeField, Range(0f, 6f)] private float resultLowRankRevealVolume = 5f;
+    [SerializeField, Range(0f, 3f)] private float resultRankRevealVolume = 2.5f;
+
     private GameSession subscribedSession;
     private Canvas overlayCanvas;
     private Image leftPanelImage;
@@ -44,6 +51,8 @@ public class TimeUpImageDisplay : MonoBehaviour
     private Text resultScoreText;
     private Coroutine resultScoreCountRoutine;
     private bool resultScoreCountStarted;
+    private Coroutine resultRankSeRoutine;
+    private bool resultRankSeStarted;
     private bool resultUISearchCompleted;
 
     private void Start()
@@ -97,6 +106,12 @@ public class TimeUpImageDisplay : MonoBehaviour
                 resultScoreCountRoutine = null;
             }
             resultScoreCountStarted = false;
+            if (resultRankSeRoutine != null)
+            {
+                StopCoroutine(resultRankSeRoutine);
+                resultRankSeRoutine = null;
+            }
+            resultRankSeStarted = false;
             return;
         }
 
@@ -106,6 +121,87 @@ public class TimeUpImageDisplay : MonoBehaviour
             Debug.Log($"リザルトスコアのカウントアップ開始: {resultScreen.ShownEn}", this);
             resultScoreCountRoutine = StartCoroutine(CountUpResultScore(resultScreen.ShownEn));
         }
+
+        ScheduleResultRankSe();
+    }
+
+    private void ScheduleResultRankSe()
+    {
+        if (resultRankSeStarted)
+            return;
+
+        if (resultScreen == null)
+            resultScreen = FindAnyObjectByType<ResultScreen>();
+        if (resultScreen == null)
+            return;
+
+        resultRankSeStarted = true;
+        Debug.Log("リザルトランク表示SEを予約しました。", this);
+        resultRankSeRoutine = StartCoroutine(PlayResultRankRevealSe());
+    }
+
+    private IEnumerator PlayResultRankRevealSe()
+    {
+        if (resultRankRevealDelay > 0f)
+            yield return new WaitForSecondsRealtime(resultRankRevealDelay);
+
+        if (!ResultScreen.IsShowing)
+        {
+            Debug.Log("リザルト画面が表示されていないため、ランクSEを再生しません。", this);
+            resultRankSeRoutine = null;
+            yield break;
+        }
+
+        ShrineRank shownRank = resultScreen != null ? resultScreen.ShownTitle : ShrineRank.C;
+        bool isLowRank = shownRank == ShrineRank.C || shownRank == ShrineRank.B;
+        float volume = isLowRank ? resultLowRankRevealVolume : resultRankRevealVolume;
+        AudioClip clip = isLowRank
+            ? (resultLowRankRevealSe != null
+                ? resultLowRankRevealSe
+                : Resources.Load<AudioClip>("小太鼓（単打）"))
+            : (resultRankRevealSe != null
+                ? resultRankRevealSe
+                : Resources.Load<AudioClip>("soundlogo54"));
+        if (clip == null)
+        {
+            Debug.LogWarning($"ランク {shownRank} の表示SEがInspectorにもResourcesにも見つかりません。", this);
+            resultRankSeRoutine = null;
+            yield break;
+        }
+
+        if (clip.loadState == AudioDataLoadState.Unloaded)
+            clip.LoadAudioData();
+
+        float loadWait = 0f;
+        while (clip.loadState == AudioDataLoadState.Loading && loadWait < 2f)
+        {
+            loadWait += Time.unscaledDeltaTime;
+            yield return null;
+        }
+
+        if (resultCanvasObject == null || !resultCanvasObject.activeInHierarchy)
+        {
+            resultRankSeRoutine = null;
+            yield break;
+        }
+
+        if (clip.loadState != AudioDataLoadState.Loaded)
+        {
+            Debug.LogWarning($"リザルトランク表示SEを読み込めませんでした。状態: {clip.loadState}", this);
+            resultRankSeRoutine = null;
+            yield break;
+        }
+
+        GameObject audioObject = new GameObject("ResultRankRevealSEAudioSource", typeof(AudioSource));
+        AudioSource audioSource = audioObject.GetComponent<AudioSource>();
+        audioSource.playOnAwake = false;
+        audioSource.loop = false;
+        audioSource.spatialBlend = 0f;
+        audioSource.volume = 1f;
+        audioSource.PlayOneShot(clip, volume);
+        Debug.Log($"リザルトランク表示SEを再生: ランク {shownRank}, {clip.name}, 音量倍率 {volume:0.00}", this);
+        Destroy(audioObject, Mathf.Max(clip.length + 1f, 5f));
+        resultRankSeRoutine = null;
     }
 
     private void TryFindResultScoreUI()
@@ -237,6 +333,8 @@ public class TimeUpImageDisplay : MonoBehaviour
 
     private void ShowTimeUpPanels()
     {
+        ScheduleResultRankSe();
+
         if (!PrepareTimeUpPanels())
         {
             return;

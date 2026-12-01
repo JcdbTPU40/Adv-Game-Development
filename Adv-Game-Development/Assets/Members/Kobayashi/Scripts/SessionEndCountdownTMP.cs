@@ -17,7 +17,7 @@ public class SessionEndCountdownTMP : MonoBehaviour
     [SerializeField, Min(1f)] private float countdownStartSeconds = 3f;
     [SerializeField, Min(0.1f)] private float startCountdownStepDuration = 1f;
     [SerializeField, Min(0f)] private float startMessageDuration = 0.5f;
-    [SerializeField, Range(0f, 1f)] private float startOpacity = 1f;
+    [SerializeField, Range(0f, 1f)] private float startOpacity = 0.5f;
 
     [Header("配置")]
     [SerializeField] private Vector2 anchoredPosition = Vector2.zero;

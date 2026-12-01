@@ -20,9 +20,9 @@ RenderSettings:
   m_FogDensity: 0.0043944404
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.58422244, g: 0.6458152, b: 0.78450036, a: 1}
-  m_AmbientEquatorColor: {r: 0.5592036, g: 0.5542224, b: 0.523704, a: 1}
-  m_AmbientGroundColor: {r: 0.293426, g: 0.27816677, b: 0.2394816, a: 1}
+  m_AmbientSkyColor: {r: 0.6260556, g: 0.650278, b: 0.88948154, a: 1}
+  m_AmbientEquatorColor: {r: 0.5678888, g: 0.5607964, b: 0.6373704, a: 1}
+  m_AmbientGroundColor: {r: 0.3086852, g: 0.293426, b: 0.32, a: 1}
   m_AmbientIntensity: 1
   m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
@@ -232,6 +232,11 @@ MonoBehaviour:
   closedHoldDuration: 0.5
   resultScoreStartDelay: 0.25
   resultScoreCountDuration: 2
+  resultLowRankRevealSe: {fileID: 8300000, guid: fb8c4432b4fdcd84db2ff105af0f6e73, type: 3}
+  resultRankRevealSe: {fileID: 8300000, guid: 47a906bf89e267e4c87ae57fcdff72c2, type: 3}
+  resultRankRevealDelay: 2.36
+  resultLowRankRevealVolume: 6
+  resultRankRevealVolume: 2.5
 --- !u!114 &4232936
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -244,7 +249,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f239ccc8faaebb6408fa50b4e11ea7c7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameSession
-  secondsPerMonth: 30
+  secondsPerMonth: 10
   totalMonths: 3
   autoStart: 0
   resolveGraceSeconds: 0.5
@@ -970,7 +975,7 @@ MonoBehaviour:
   countdownStartSeconds: 3
   startCountdownStepDuration: 1
   startMessageDuration: 0.5
-  startOpacity: 1
+  startOpacity: 0.5
   anchoredPosition: {x: 0, y: 0}
   textAreaSize: {x: 700, y: 400}
   sortingOrder: 70
@@ -1750,6 +1755,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Toufuku.Rescue.Mock.MockCrowdDirector
   customerPrefab: {fileID: 3521761798749841998, guid: 77d7704915dc3004293370e8a8d607e1, type: 3}
+  customerPrefabVariants: []
   customerParent: {fileID: 759437407}
   outlineMaterial: {fileID: 2100000, guid: 20e0f2ede8d40a84a90c7ff2a25fb85c, type: 2}
   palette: {fileID: 11400000, guid: 0acfed318b287b24f91f7809f20a9d89, type: 2}
@@ -3883,14 +3889,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5e1c75651a6a54649a726b8e4a624060, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Toufuku.Hud.ResultScreen
+  viewPrefab: {fileID: 0}
   font: {fileID: 12800000, guid: 6e8c791297b66884a8df1d1024990402, type: 3}
-  sortingOrder: 60
   showLastResult: 0
   retrySceneName: GameScene
-  titleColor: {r: 1, g: 1, b: 1, a: 1}
-  enColor: {r: 1, g: 1, b: 1, a: 1}
-  bestColor: {r: 1, g: 0.84, b: 0.3, a: 1}
-  newRecordColor: {r: 1, g: 0.95, b: 0.45, a: 1}
+  titleSceneName: Start
 --- !u!114 &2026110402
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4177,6 +4180,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Toufuku.Aim.OnusaAimController
   input: {fileID: 969830203}
   cam: {fileID: 0}
+  dangerPriorityWeight: 0.7
   mode: 0
   origin: {fileID: 8491216784668677460}
   referenceForward: {fileID: 0}
@@ -5595,7 +5599,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 24579e616f48d43439fa3ff75d134310, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDirect
+  aimController: {fileID: 0}
   con: {fileID: 1624669429}
+  rotationSpeed: 10
+  invertYaw: 1
 --- !u!114 &4748935194137684866
 MonoBehaviour:
   m_ObjectHideFlags: 0
