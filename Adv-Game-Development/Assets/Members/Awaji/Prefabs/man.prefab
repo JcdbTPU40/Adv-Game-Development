@@ -88,9 +88,6 @@ PrefabInstance:
       addedObject: {fileID: 3394679923593309593}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 60ba5cf80505ccd4fa7b918927a023f5, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1390014024769861932}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 60ba5cf80505ccd4fa7b918927a023f5, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 6808623801774417973}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 60ba5cf80505ccd4fa7b918927a023f5, type: 3}
       insertIndex: -1
@@ -101,6 +98,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 60ba5cf80505ccd4fa7b918927a023f5, type: 3}
       insertIndex: -1
       addedObject: {fileID: 8457027385780242643}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 60ba5cf80505ccd4fa7b918927a023f5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6952149378194739946}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 60ba5cf80505ccd4fa7b918927a023f5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2726310214897485720}
   m_SourcePrefab: {fileID: 100100000, guid: 60ba5cf80505ccd4fa7b918927a023f5, type: 3}
 --- !u!1 &679138648678285760 stripped
 GameObject:
@@ -333,18 +336,6 @@ MonoBehaviour:
   colorIndex: -1
   isBlack: 0
   assignedColor: {r: 1, g: 1, b: 1, a: 1}
---- !u!114 &1390014024769861932
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 679138648678285760}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ec0ef0706e3ccad4ab98bcae407f86da, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Toufuku.Rescue.Mock.MockCustomerWalker
 --- !u!114 &6808623801774417973
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -363,6 +354,7 @@ MonoBehaviour:
   referenceDistance: 12
   widthClamp: {x: 0.02, y: 0.6}
   outlineMaterial: {fileID: 2100000, guid: 20e0f2ede8d40a84a90c7ff2a25fb85c, type: 2}
+  useModelMaterials: 0
   emissionIntensity: 3
   bodyRenderer: {fileID: 0}
   outlineRenderer: {fileID: 0}
@@ -445,3 +437,49 @@ MonoBehaviour:
   rejoiceSeconds: 1.5
   lookAroundAngle: 50
   lookAroundTempo: 0.6
+  walkAnimMetersPerSecond: 1.2
+  walkAnimSpeedRange: {x: 0.7, y: 2.2}
+  arrivalLookSeconds: 1.2
+  arrivalLookAngle: 35
+  neighbourGlanceSeconds: 1
+  restlessFrom: 0.5
+  panicFrom: 0.75
+  restlessGlanceAngle: 12
+  panicGlanceAngle: 30
+  glanceTempo: {x: 0.4, y: 1.5}
+  panicAnimSpeed: 1.3
+  rescuedBobHeight: 0.03
+  blackLeanAngle: 9
+  blackSwayAngle: 3
+  stepLength: 0.7
+--- !u!114 &6952149378194739946
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 679138648678285760}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec0ef0706e3ccad4ab98bcae407f86da, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Toufuku.Rescue.Mock.MockCustomerWalker
+  routeSpeed: 1.5
+  waitMinSeconds: 2
+  waitMaxSeconds: 4
+--- !u!114 &2726310214897485720
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 679138648678285760}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab5ce5b8196f1744d89e72198353fd0c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Toufuku.Rescue.Mock.MockCustomerWalker_Route
+  routeSpeed: 1.5
+  waitMinSeconds: 2
+  waitMaxSeconds: 4
+  logRoute: 1

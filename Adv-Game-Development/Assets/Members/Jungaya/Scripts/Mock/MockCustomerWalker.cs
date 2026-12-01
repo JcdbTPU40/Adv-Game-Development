@@ -39,8 +39,40 @@ namespace Toufuku.Rescue.Mock
         // 歩いて定位置に着いたときに呼ばれる（SnapTo では呼ばれない）。#62 の移動客はここから往復を始める
         public event System.Action Arrived;
 
+        private enum RouteState
+        {
+            Straight,           // 最初の直進
+            ToChouzuya,         // Chouzuyaへ向かう
+            WaitingAtChouzuya,  // Chouzuyaで待機
+            ReturningLottery,   // Lotteryへ戻る
+            ToPraySpot,         // PraySpotへ向かう
+            Finished,           // 終了
+            StraightPastLottery // 右折しなかった客
+        }
+
+        [Header("Triggerルート移動")]
+        [SerializeField] private float routeSpeed = 1.5f;
+        [SerializeField] private float waitMinSeconds = 2f;
+        [SerializeField] private float waitMaxSeconds = 4f;
+
+        private RouteState _routeState;
+        private Transform _lottery;
+        private Transform _chouzuya;
+        private Transform _praySpot;
+
+        private Vector3 _rightDirection;
+        private float _waitTimer;
+        private float _waitDuration;
+        private bool _triggerRouteActive;
+
         private void Update()
         {
+            if (_triggerRouteActive)
+            {
+                UpdateTriggerRoute();
+                return;
+            }
+
             if (!_walking) return;
 
             // #93: 立ち止まる場所に着いたら、決めた秒数だけその場で待つ（位置は止まる場所のまま）
@@ -107,6 +139,146 @@ namespace Toufuku.Rescue.Mock
             _curve = 0f;
             _walking = false;
             transform.position = position;
+        }
+
+        public void BeginTriggerRoute()
+        {
+            GameObject lotteryObject = GameObject.Find("Chouzuyalottery");
+            GameObject chouzuyaObject = GameObject.Find("Chouzuya");
+            GameObject prayObject = GameObject.Find("PraySpot");
+
+            if (lotteryObject == null ||
+                chouzuyaObject == null ||
+                prayObject == null)
+            {
+                Debug.LogError("必要なTriggerが見つかりません。");
+                return;
+            }
+
+            _lottery = lotteryObject.transform;
+            _chouzuya = chouzuyaObject.transform;
+            _praySpot = prayObject.transform;
+
+            Vector3 forward = transform.forward;
+            forward.y = 0f;
+            forward.Normalize();
+
+            _rightDirection = Vector3.Cross(Vector3.up, forward).normalized;
+
+            _routeState = RouteState.Straight;
+            _triggerRouteActive = true;
+            _walking = true;
+        }
+
+        private void OnTriggerEnter(Collider other)
+        {
+            if (!_triggerRouteActive)
+                return;
+
+            // Chouzuyalotteryに触れた
+            if (_routeState == RouteState.Straight &&
+                IsSameTrigger(other, _lottery))
+            {
+                // 50%の確率で右折
+                if (Random.value < 0.5f)
+                {
+                    _routeState = RouteState.ToChouzuya;
+                    SetDirection(_rightDirection);
+                }
+                else
+                {
+                    // 右折しない場合はそのまま直進
+                    _routeState = RouteState.StraightPastLottery;
+                }
+            }
+
+            // Chouzuyaに触れた
+            else if (_routeState == RouteState.ToChouzuya &&
+                     IsSameTrigger(other, _chouzuya))
+            {
+                _routeState = RouteState.WaitingAtChouzuya;
+                _waitTimer = 0f;
+                _waitDuration = Random.Range(waitMinSeconds, waitMaxSeconds);
+                _walking = false;
+            }
+
+            // PraySpotに触れた
+            else if (_routeState == RouteState.ToPraySpot &&
+                     IsSameTrigger(other, _praySpot))
+            {
+                _routeState = RouteState.Finished;
+                _triggerRouteActive = false;
+                _walking = false;
+            }
+        }
+
+        private bool IsSameTrigger(Collider other, Transform target)
+        {
+            return target != null &&
+                   (other.transform == target ||
+                    other.transform.IsChildOf(target));
+        }
+
+        private void SetDirection(Vector3 direction)
+        {
+            direction.y = 0f;
+            direction.Normalize();
+
+            if (direction.sqrMagnitude > 0.001f)
+                transform.rotation = Quaternion.LookRotation(direction);
+        }
+
+        private void UpdateTriggerRoute()
+        {
+            switch (_routeState)
+            {
+                case RouteState.Straight:
+                case RouteState.ToChouzuya:
+                case RouteState.StraightPastLottery:
+                case RouteState.ToPraySpot:
+
+                    transform.position +=
+                        transform.forward * routeSpeed * Time.deltaTime;
+
+                    _walking = true;
+                    break;
+
+                case RouteState.WaitingAtChouzuya:
+
+                    _waitTimer += Time.deltaTime;
+
+                    if (_waitTimer >= _waitDuration)
+                    {
+                        _routeState = RouteState.ReturningLottery;
+                        _walking = true;
+                    }
+
+                    break;
+
+                case RouteState.ReturningLottery:
+
+                    Vector3 target = _lottery.position;
+                    target.y = transform.position.y;
+
+                    transform.position = Vector3.MoveTowards(
+                        transform.position,
+                        target,
+                        routeSpeed * Time.deltaTime
+                    );
+
+                    if (Vector3.Distance(transform.position, target) < 0.15f)
+                    {
+                        // Lotteryまで戻ったら右を向いて再出発
+                        _routeState = RouteState.ToPraySpot;
+                        SetDirection(_rightDirection);
+                    }
+
+                    break;
+
+                case RouteState.Finished:
+                    _walking = false;
+                    break;
+            }
         }
     }
 }

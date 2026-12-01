@@ -1,0 +1,35 @@
+﻿NW トゥーンシェーダー 配布版（2026-12-01）
+==========================================
+
+■ 動作環境
+・Unity 6（6000.0）＋ URP 17（Forward / Forward+）
+・URP 標準の include だけを使っています。ほかのパッケージは不要です。
+
+■ 入っているもの
+【Shaders】
+・NW_ToonChar.shader　　… キャラ（人）用 "NW/ToonChar"
+　　Height（高さマップ）対応。めり込み・肉感の揺れ・ストッキング連動の処理は除いています。
+・NW_ToonMonster.shader … モンスター用 "NW/ToonMonster"（Height・色違い・ぬめり・玉虫色・内側の光・被弾フラッシュ・消える）
+・NW_ToonEnv.shader　　 … 背景用 "NW/ToonEnv"
+【Editor】（Editor フォルダのまま入れてください）
+・Editor_NW_ToonShaderGUI.cs … 3 つの Toon シェーダーの日本語インスペクタ、リアル調の切り替え
+・Editor_NW_ToonTuner.cs　　 … メニュー NW/シェーダー調整（まとめて調整・リアル調整タブ）
+
+■ 入れ方
+1. フォルダ「NW_ToonShaders」ごと Assets の中にドラッグします。
+　（.meta も一緒に入れると、シェーダーの参照が切れません）
+2. マテリアルの Shader を NW/ToonChar・NW/ToonMonster・NW/ToonEnv から選びます。
+
+■ Height（高さマップ）
+・ToonChar と ToonMonster の「法線・マスク」に「高さマップ（Height）」と「高さの強さ」があります。
+・高さマップを入れると自動で ON になり、凹凸に奥行きが付きます（視差）。
+・リアル調（リアル度を上げる／シェーダー調整のリアル調整タブ）では、低い所に細かい影も入ります。
+・強さは 0.01〜0.03 くらいがおすすめです。上げすぎると模様がずれて見えます。
+・高さマップは sRGB を OFF にしてください。
+
+■ 注意
+・Depth Rim を使うときは URP Renderer の Depth Texture Mode を Force Prepass にし、
+　URP Asset の Depth Texture を ON にしてください。
+・NW/ToonChar は旧 NW/CharToon と同じプロパティ名なので、シェーダーを差し替えても設定は残ります。
+・顔 SDF は頭の向きを追いかけるスクリプトを入れていないので、顔の向きは固定（+Z 前、+X 右）です。
+・Unity 上でのコンパイル確認は元のプロジェクト（KANAKUBO ZEMI 4）で行ってください。
