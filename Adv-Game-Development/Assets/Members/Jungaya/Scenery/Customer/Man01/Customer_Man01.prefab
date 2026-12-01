@@ -286,6 +286,10 @@ PrefabInstance:
       value: 0.15
       objectReference: {fileID: 0}
     - target: {fileID: 4878657082004175349, guid: f0aa4a01810ce754aaeb8b07936f465f, type: 3}
+      propertyPath: useModelMaterials
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4878657082004175349, guid: f0aa4a01810ce754aaeb8b07936f465f, type: 3}
       propertyPath: tintOnlyRenderers.Array.size
       value: 4
       objectReference: {fileID: 0}

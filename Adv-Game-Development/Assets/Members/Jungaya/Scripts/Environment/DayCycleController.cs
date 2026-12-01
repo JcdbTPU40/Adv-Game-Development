@@ -8,6 +8,7 @@ namespace Toufuku.Scenery
         空・照明の日周表現（企画書 v8 8章「時間」：1日＝1ヶ月。日が昇り、沈み、月が昇り沈んで、再び日が昇ったら翌月）
           ・GameSession の時計から「今の月の中で何割すぎたか」を出して、朝→昼→夕→夜→（翌月の朝）の4プロファイルをつなぐ
           ・動かすのはライト・環境光・空・フォグだけ。ポストエフェクトは固定（TimeOfDayProfile のコメント）
+          ・天候（雨・風・雪）は Weather の補正を上から掛ける（WeatherController が入れる。別プロファイルは作らない）
           ・太陽と月が入れ替わるあいだは、片方が地平線まで沈んで暗くなってから、もう片方が反対側から昇る
             （向きを補間すると、夕方の空を太陽が横切ってしまうため）
           ・エディタでは previewTime01 で時刻を動かして見られる（ExecuteAlways）
@@ -61,6 +62,12 @@ namespace Toufuku.Scenery
         public float Time01 { get; private set; }
         // 篝火・灯籠の灯りにかける倍率（BonfireProgress が読む）
         public float PracticalLightScale { get; private set; } = 1f;
+
+        /*
+            天候の補正（WeatherController が毎フレーム入れる。既定は補正なし）
+            時刻のプロファイルを補間した結果に掛けるので、天候ごとのプロファイルは作らない（9章「時刻4＋天候3」）
+        */
+        public WeatherLook Weather { get; set; } = WeatherLook.None;
 
         public float PreviewTime01
         {
@@ -133,19 +140,21 @@ namespace Toufuku.Scenery
 
             ApplyLight(a, b, s);
 
-            RenderSettings.ambientSkyColor = Color.Lerp(a.ambientSky, b.ambientSky, s);
-            RenderSettings.ambientEquatorColor = Color.Lerp(a.ambientEquator, b.ambientEquator, s);
-            RenderSettings.ambientGroundColor = Color.Lerp(a.ambientGround, b.ambientGround, s);
+            WeatherLook w = Weather;
 
-            RenderSettings.fogColor = Color.Lerp(a.fogColor, b.fogColor, s);
-            RenderSettings.fogDensity = Mathf.Lerp(a.fogDensity, b.fogDensity, s);
+            RenderSettings.ambientSkyColor = Color.Lerp(a.ambientSky, b.ambientSky, s) * w.ambientScale;
+            RenderSettings.ambientEquatorColor = Color.Lerp(a.ambientEquator, b.ambientEquator, s) * w.ambientScale;
+            RenderSettings.ambientGroundColor = Color.Lerp(a.ambientGround, b.ambientGround, s) * w.ambientScale;
+
+            RenderSettings.fogColor = Color.Lerp(Color.Lerp(a.fogColor, b.fogColor, s), w.fogColor, w.fogColorAmount);
+            RenderSettings.fogDensity = Mathf.Lerp(a.fogDensity, b.fogDensity, s) + w.fogDensityAdd;
 
             Material sky = _skyInstance != null ? _skyInstance : skyboxTemplate;
             if (sky != null)
             {
-                sky.SetColor(SkyTintId, Color.Lerp(a.skyTint, b.skyTint, s));
+                sky.SetColor(SkyTintId, Color.Lerp(Color.Lerp(a.skyTint, b.skyTint, s), w.skyTint, w.skyTintAmount));
                 sky.SetColor(GroundColorId, Color.Lerp(a.skyGround, b.skyGround, s));
-                sky.SetFloat(ExposureId, Mathf.Lerp(a.skyExposure, b.skyExposure, s));
+                sky.SetFloat(ExposureId, Mathf.Lerp(a.skyExposure, b.skyExposure, s) * w.skyExposureScale);
                 sky.SetFloat(AtmosphereId, Mathf.Lerp(a.atmosphereThickness, b.atmosphereThickness, s));
             }
 
@@ -185,8 +194,8 @@ namespace Toufuku.Scenery
 
             keyLight.transform.rotation = Quaternion.Euler(elevation, azimuth, 0f);
             keyLight.color = Color.Lerp(a.lightColor, b.lightColor, s);
-            keyLight.intensity = Mathf.Lerp(a.lightIntensity, b.lightIntensity, s) * fade;
-            keyLight.shadowStrength = Mathf.Lerp(a.shadowStrength, b.shadowStrength, s);
+            keyLight.intensity = Mathf.Lerp(a.lightIntensity, b.lightIntensity, s) * fade * Weather.lightScale;
+            keyLight.shadowStrength = Mathf.Clamp01(Mathf.Lerp(a.shadowStrength, b.shadowStrength, s) * Weather.shadowScale);
         }
 
         void ApplyNightGlow()

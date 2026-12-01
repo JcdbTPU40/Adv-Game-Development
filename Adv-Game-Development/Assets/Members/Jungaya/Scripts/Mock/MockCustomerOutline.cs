@@ -88,6 +88,9 @@ namespace Toufuku.Rescue.Mock
         [Tooltip("輪郭に使うマテリアル（Toufuku/Mock/OutlineHull）。色はMPBで客ごとに差し替える。")]
         [SerializeField] private Material outlineMaterial;
 
+        [Tooltip("モデルのマテリアルに設定した本体色を使用する。")]
+        [SerializeField] private bool useModelMaterials;
+
         [Header("Emission（案B・比較用）")]
         [Tooltip("Emission の強さ。1未満だと Bloom に乗りにくい。")]
         [SerializeField] private float emissionIntensity = 3f;
@@ -166,7 +169,7 @@ namespace Toufuku.Rescue.Mock
             _bodyColor = bodyColor;
 
             EnsureHull();
-            ApplyBodyColor();
+            if (!useModelMaterials) ApplyBodyColor();
             ApplyMode();
         }
 

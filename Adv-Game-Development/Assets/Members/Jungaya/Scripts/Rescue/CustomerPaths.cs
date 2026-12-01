@@ -38,6 +38,24 @@ namespace Toufuku.Rescue
             return startSign >= 0 ? offset : -offset;
         }
 
+        /*
+            次に折り返すはしまでの、残りの道のり（m）。ちょうどはしにいるときは、反対のはしまでの道のり（＝はば）を返す
+            折り返しで立ち止まる・はしの手前でゆっくりになる、の判定に使う（CustomerMotion）
+        */
+        public static float DistanceToTurn(float width, float travelled)
+        {
+            float half = Mathf.Max(0f, width) * 0.5f;
+            if (half <= 0.0001f) return 0f;
+
+            const float eps = 0.0001f;
+            float period = 4f * half;
+            float s = Mathf.Repeat(Mathf.Max(0f, travelled), period);
+
+            if (s < half - eps) return half - s;              // 真ん中 → 片方のはし
+            if (s < 3f * half - eps) return 3f * half - s;    // 片方のはし → 反対のはし
+            return period - s + half;                         // 反対のはし → 真ん中をこえて、最初のはし
+        }
+
         // 道が帯の左右のはんいからはみ出さないように、真ん中を内側に寄せる。帯が道よりせまければ帯の真ん中
         public static float ClampCenter(float center, float width, float minX, float maxX)
         {

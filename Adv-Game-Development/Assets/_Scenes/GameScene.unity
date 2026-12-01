@@ -37,7 +37,7 @@ RenderSettings:
   m_ReflectionBounces: 1
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
-  m_Sun: {fileID: 1523685419}
+  m_Sun: {fileID: 1981529240}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -770,6 +770,17 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1320574904}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &200155947 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 980519876732287091, guid: f086ca92b19bd6247a6e79a1bbf3ca47, type: 3}
+  m_PrefabInstance: {fileID: 884747132}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d5b965d433122c40bc812548eeec16b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Toufuku.Scenery.DayCycleController
 --- !u!1 &261272468
 GameObject:
   m_ObjectHideFlags: 0
@@ -1816,6 +1827,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 326758948750421849, guid: f086ca92b19bd6247a6e79a1bbf3ca47, type: 3}
       insertIndex: -1
       addedObject: {fileID: 856481220}
+    - targetCorrespondingSourceObject: {fileID: 326758948750421849, guid: f086ca92b19bd6247a6e79a1bbf3ca47, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1381044766}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f086ca92b19bd6247a6e79a1bbf3ca47, type: 3}
 --- !u!1 &948502841
@@ -2077,6 +2091,10 @@ MonoBehaviour:
   walkPauseChance: 0
   walkPauseAtRange: {x: 0.3, y: 0.6}
   walkPauseSecondsRange: {x: 0.8, y: 1.6}
+  respawnJitter: 0.3
+  walkCurveMax: 0.8
+  movingTurnPause: 0.5
+  exitFarewellSeconds: 0.8
   startDangerRange: {x: 0, y: 0}
   blackCustomerCount: 0
   freezeDanger: 0
@@ -2155,7 +2173,19 @@ MonoBehaviour:
   logEvents: 1
   onSwingAccepted:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 6320814208102617425}
+        m_TargetAssemblyTypeName: UnityEngine.Animator, UnityEngine
+        m_MethodName: SetTrigger
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: Swing
+          m_BoolArgument: 0
+        m_CallState: 2
   onSelectionChanged:
     m_PersistentCalls:
       m_Calls: []
@@ -2891,7 +2921,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 23cd84bf5e0c2c54798d09a02511d360, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6320814208102617425}
   m_SourcePrefab: {fileID: 100100000, guid: 23cd84bf5e0c2c54798d09a02511d360, type: 3}
 --- !u!4 &1270845830 stripped
 Transform:
@@ -3140,11 +3173,257 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 556d98e9a3ae30e4dae83b31c13ff156, type: 3}
---- !u!108 &1523685419 stripped
-Light:
-  m_CorrespondingSourceObject: {fileID: 2428079012130615889, guid: f086ca92b19bd6247a6e79a1bbf3ca47, type: 3}
-  m_PrefabInstance: {fileID: 884747132}
+--- !u!1 &1381044765
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1381044766}
+  - component: {fileID: 1381044772}
+  - component: {fileID: 1381044771}
+  - component: {fileID: 1381044770}
+  - component: {fileID: 1381044769}
+  - component: {fileID: 1381044768}
+  - component: {fileID: 1381044767}
+  m_Layer: 0
+  m_Name: WeatherOverlay
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1381044766
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1381044765}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1605441156}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1381044767
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1381044765}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84b1f42da6ba66d4ab5ec3385b6a11c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Toufuku.Scenery.WeatherStreamers
+  weather: {fileID: 0}
+  clothTemplate: {fileID: 0}
+  polePositions:
+  - {x: -10.6, y: 0, z: 24}
+  - {x: 10.6, y: 0, z: 24}
+  poleHeight: 6.2
+  streamerLength: 2.6
+  streamerWidth: 0.16
+  streamerColors:
+  - {r: 0.95, g: 0.94, b: 0.9, a: 1}
+  - {r: 0.78, g: 0.25, b: 0.18, a: 1}
+  - {r: 0.95, g: 0.94, b: 0.9, a: 1}
+  - {r: 0.78, g: 0.25, b: 0.18, a: 1}
+  - {r: 0.95, g: 0.94, b: 0.9, a: 1}
+  poleColor: {r: 0.33, g: 0.22, b: 0.14, a: 1}
+  searchRoot: {fileID: 0}
+  toriiName: Torii
+  shideCount: 6
+  shideHeight01: 0.68
+  shideSpan01: 0.5
+  shideLength: 0.9
+  shideWidth: 0.22
+  shideColor: {r: 0.97, g: 0.97, b: 0.95, a: 1}
+  streamerLift: 74
+  shideLift: 32
+  idleSway: 2.5
+--- !u!114 &1381044768
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1381044765}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72a97972b4e16884ab2a9ae506c53b8d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Toufuku.Scenery.WeatherAmbience
+  weather: {fileID: 0}
+  rainClip: {fileID: 0}
+  windClip: {fileID: 0}
+  snowClip: {fileID: 0}
+  rainVolume: 0.32
+  windVolume: 0.38
+  snowVolume: 0.16
+--- !u!114 &1381044769
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1381044765}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9015fef2841d87d4dbf6edf45d4ba025, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Toufuku.Scenery.WeatherGroundTint
+  weather: {fileID: 0}
+  searchRoot: {fileID: 0}
+  playAreaNames:
+  - Gravel
+  - SandoPath
+  outerNames:
+  - ForestFloor
+  - Ground
+  wetMultiplier: 0.72
+  snowColor: {r: 0.92, g: 0.95, b: 1, a: 1}
+  playAreaSnow: 0.35
+  outerSnow: 0.7
+--- !u!114 &1381044770
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1381044765}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3bbefd95ad8e3b4c920d0cabee76c9d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Toufuku.Scenery.WeatherWindSway
+  weather: {fileID: 0}
+  searchRoot: {fileID: 0}
+  rules:
+  - namePrefix: CedarTree
+    leanDegrees: 1.2
+    swayDegrees: 1
+    swaysPerSecond: 0.35
+  - namePrefix: Shrub
+    leanDegrees: 3
+    swayDegrees: 2.5
+    swaysPerSecond: 0.8
+  - namePrefix: GrassTuft
+    leanDegrees: 7
+    swayDegrees: 5
+    swaysPerSecond: 1.3
+  - namePrefix: Shide
+    leanDegrees: 22
+    swayDegrees: 14
+    swaysPerSecond: 1.6
+  - namePrefix: Fukinagashi
+    leanDegrees: 35
+    swayDegrees: 10
+    swaysPerSecond: 1.2
+--- !u!114 &1381044771
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1381044765}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 895d61d3b47cd954b9fef71aa529f7ec, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Toufuku.Scenery.WeatherParticles
+  weather: {fileID: 0}
+  particleTemplate: {fileID: 2100000, guid: f0c321e7991668249a6c88b4e035cb37, type: 2}
+  drawBeforeOutline: 1
+  backCenter: {x: 0, y: -1}
+  backSize: {x: 56, y: 40}
+  frontCenter: {x: 0, y: 30}
+  frontSize: {x: 26, y: 22}
+  spawnHeight: 13
+  rainBackRate: 1900
+  rainFrontRate: 110
+  rainSpeed: 17
+  rainColor: {r: 0.8, g: 0.86, b: 0.94, a: 0.62}
+  rainFrontAlpha: 0.3
+  rippleBackRate: 260
+  rippleFrontRate: 110
+  rippleColor: {r: 0.85, g: 0.9, b: 0.96, a: 0.5}
+  snowBackRate: 520
+  snowFrontRate: 30
+  snowSpeed: 1.5
+  snowColor: {r: 0.96, g: 0.97, b: 1, a: 0.85}
+  snowFrontAlpha: 0.35
+  leafRate: 45
+  leafSpeed: 9
+  leafColorA: {r: 0.62, g: 0.4, b: 0.14, a: 0.95}
+  leafColorB: {r: 0.8, g: 0.63, b: 0.2, a: 0.95}
+  gustRate: 7
+  gustSpeed: 24
+  gustColor: {r: 1, g: 1, b: 1, a: 0.22}
+  nightBrightness: 0.35
+--- !u!114 &1381044772
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1381044765}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f89fc2c23dd36c541b278ea38cc89d7e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Toufuku.Scenery.WeatherController
+  mode: 1
+  manualWeather: 0
+  clearWhileLearning: 1
+  transitionSeconds: 10
+  blessingClearSeconds: 2
+  windDirection: {x: 1, y: 0, z: -0.15}
+  rainLook:
+    lightScale: 0.72
+    shadowScale: 0.5
+    ambientScale: 0.9
+    skyExposureScale: 0.6
+    skyTint: {r: 0.45, g: 0.48, b: 0.52, a: 1}
+    skyTintAmount: 0.8
+    fogColor: {r: 0.55, g: 0.6, b: 0.66, a: 1}
+    fogColorAmount: 0.8
+    fogDensityAdd: 0.008
+  windLook:
+    lightScale: 0.95
+    shadowScale: 1
+    ambientScale: 1
+    skyExposureScale: 0.95
+    skyTint: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+    skyTintAmount: 0
+    fogColor: {r: 0.72, g: 0.68, b: 0.6, a: 1}
+    fogColorAmount: 0.25
+    fogDensityAdd: 0.001
+  snowLook:
+    lightScale: 0.75
+    shadowScale: 0.4
+    ambientScale: 1.1
+    skyExposureScale: 0.8
+    skyTint: {r: 0.7, g: 0.72, b: 0.76, a: 1}
+    skyTintAmount: 0.7
+    fogColor: {r: 0.85, g: 0.88, b: 0.92, a: 1}
+    fogColorAmount: 0.85
+    fogDensityAdd: 0.01
+  dayCycle: {fileID: 200155947}
+  gokago: {fileID: 0}
+  autoBuildOverlays: 1
+  debugKeys: 1
+  debugModifier: 304
+  clearKey: 286
+  rainKey: 287
+  windKey: 288
+  snowKey: 289
 --- !u!4 &1532391628 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5675657187839065226, guid: f086ca92b19bd6247a6e79a1bbf3ca47, type: 3}
@@ -4151,6 +4430,11 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!108 &1981529240 stripped
+Light:
+  m_CorrespondingSourceObject: {fileID: 2428079012130615889, guid: f086ca92b19bd6247a6e79a1bbf3ca47, type: 3}
+  m_PrefabInstance: {fileID: 884747132}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &1996770663 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8170744685537866841, guid: f086ca92b19bd6247a6e79a1bbf3ca47, type: 3}
@@ -6067,6 +6351,33 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!95 &6320814208102617425
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6320814208102617426}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 3672cb40dafc3594f8a295a2da4b0d04, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!1 &6320814208102617426 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 23cd84bf5e0c2c54798d09a02511d360, type: 3}
+  m_PrefabInstance: {fileID: 1270845829}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &6382790552332009206
 Transform:
   m_ObjectHideFlags: 0
