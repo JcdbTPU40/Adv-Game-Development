@@ -6,7 +6,7 @@ namespace Toufuku.Scenery
         時刻帯ひとつぶんのライティング（企画書 v8 9章「ライティング設計」：朝／昼／夕／夜の4基礎プロファイル）
           ・ここに入れるのは「ライト・環境光・空・フォグ」だけ。ポストエフェクト（色補正・露出）は入れない
             輪郭は AfterRenderingOpaques で合成されるので、ポストで暗くすると夜に輪郭の明度まで落ちる（13章・9章「必須情報の明度を変えない」）
-          ・天候（雨・風・雪）はここに焼かず、あとからオーバーレイで重ねる（別Issue）
+          ・天候（雨・風・雪）はここに焼かず、オーバーレイで重ねる（WeatherController と WeatherLook）
     */
     [CreateAssetMenu(menuName = "Toufuku/Scenery/Time Of Day Profile", fileName = "TimeOfDay_")]
     public class TimeOfDayProfile : ScriptableObject
