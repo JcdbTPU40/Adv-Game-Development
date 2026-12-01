@@ -98,7 +98,7 @@ namespace Toufuku.Rescue.Mock
             public CustomerState State;
             public MockCustomerTag Tag;
             public MockCustomerOutline Outline;
-            public MockCustomerWalker Walker;
+            public MockCustomerWalker_Route Walker;
             public int SlotIndex = -1;
             // 定位置がある帯（bands の番号）
             public int BandIndex = -1;
@@ -1085,7 +1085,7 @@ namespace Toufuku.Rescue.Mock
                 State = go.GetComponent<CustomerState>(),
                 Tag = go.GetComponent<MockCustomerTag>(),
                 Outline = go.GetComponent<MockCustomerOutline>(),
-                Walker = go.GetComponent<MockCustomerWalker>(),
+                Walker = go.GetComponent<MockCustomerWalker_Route>(),
                 SlotIndex = slotIndex,
                 BandIndex = slot != null ? slot.BandIndex : companionOf.BandIndex,
                 Kind = kind,
@@ -1152,9 +1152,11 @@ namespace Toufuku.Rescue.Mock
                 }
                 else
                 {
-                    if (member.Motion != null) member.Walker.Arrived += member.Motion.NotifyArrived;
-                    member.Walker.Begin(origin, destination, walkDuration, walkEase, member.PauseAt, member.PauseSeconds, member.WalkCurve);
-                    if (member.Motion != null && !member.Walker.IsWalking) member.Motion.NotifyArrived();
+                    if (member.Motion != null)
+                        member.Walker.Arrived += member.Motion.NotifyArrived;
+
+                    // Triggerを使った巡回ルートを開始
+                    member.Walker.BeginTriggerRoute();
                 }
             }
             else
