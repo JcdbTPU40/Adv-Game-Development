@@ -48,10 +48,70 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7722369695701969364, guid: 642ba32b558eb3f40b67db263a812dd9, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: e1124d183f8ac934f98d700bf3151048, type: 2}
+    - target: {fileID: -7429259140105792527, guid: 642ba32b558eb3f40b67db263a812dd9, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 2a1e1e5be1c75bb48805aeb5f162ef40, type: 2}
+    - target: {fileID: -5968832555029467773, guid: 642ba32b558eb3f40b67db263a812dd9, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: e1124d183f8ac934f98d700bf3151048, type: 2}
+    - target: {fileID: -5377838263769056385, guid: 642ba32b558eb3f40b67db263a812dd9, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 68d1dcb1caa59e8458d21f9edadbab88, type: 2}
+    - target: {fileID: -3684559172148664249, guid: 642ba32b558eb3f40b67db263a812dd9, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: e1124d183f8ac934f98d700bf3151048, type: 2}
+    - target: {fileID: -950651523848863777, guid: 642ba32b558eb3f40b67db263a812dd9, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 1cc19e965014d3746a585b1cb70c7a97, type: 2}
+    - target: {fileID: -97335817353882208, guid: 642ba32b558eb3f40b67db263a812dd9, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 834c6217c5f577944bb870e2337536dd, type: 2}
+    - target: {fileID: -14947968898676660, guid: 642ba32b558eb3f40b67db263a812dd9, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 3b6ffbf667371f34185c4799d12d8576, type: 2}
+    - target: {fileID: 655762632810978255, guid: 642ba32b558eb3f40b67db263a812dd9, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 13bad940712a1954692990d6fe34aa59, type: 2}
     - target: {fileID: 919132149155446097, guid: 642ba32b558eb3f40b67db263a812dd9, type: 3}
       propertyPath: m_Name
       value: Customer_Woman02Model
       objectReference: {fileID: 0}
+    - target: {fileID: 3763280437653667812, guid: 642ba32b558eb3f40b67db263a812dd9, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: e1124d183f8ac934f98d700bf3151048, type: 2}
+    - target: {fileID: 4880294235654517859, guid: 642ba32b558eb3f40b67db263a812dd9, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 834c6217c5f577944bb870e2337536dd, type: 2}
+    - target: {fileID: 5743940804997844621, guid: 642ba32b558eb3f40b67db263a812dd9, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 70d49fcf189a38e4ba90f1ad7747ed57, type: 2}
+    - target: {fileID: 8095717527373582677, guid: 642ba32b558eb3f40b67db263a812dd9, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 834c6217c5f577944bb870e2337536dd, type: 2}
+    - target: {fileID: 8095717527373582677, guid: 642ba32b558eb3f40b67db263a812dd9, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 834c6217c5f577944bb870e2337536dd, type: 2}
+    - target: {fileID: 8436595268435939992, guid: 642ba32b558eb3f40b67db263a812dd9, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 156839d4ff9e1e645bac51283272b0d7, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

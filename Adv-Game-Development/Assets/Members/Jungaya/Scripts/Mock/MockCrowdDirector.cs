@@ -122,6 +122,8 @@ namespace Toufuku.Rescue.Mock
             // #93: 鳥居から歩くとちゅうで立ち止まる場所（歩く時間の割合）と長さ（秒）。0 秒なら止まらない。集団客は1人目と同じ値
             public float PauseAt;
             public float PauseSeconds;
+            // 鳥居から歩く道の横へのふくらみ（m。プラスなら進む向きの右へ）。集団客は1人目と同じ値
+            public float WalkCurve;
         }
 
         private class Slot
@@ -354,6 +356,26 @@ namespace Toufuku.Rescue.Mock
         [SerializeField] private Vector2 walkPauseSecondsRange = new Vector2(0.8f, 1.6f);
 
         private int _nextGroupId;
+
+        // ---- 動きを自然に見せる（見た目だけ。D・R・当たり判定・退場の秒数は変えない） ----
+        [Header("自然な動き（0 にすると前と同じ）")]
+        [Tooltip("補充までの待ち（respawnDelay）のゆらぎ（±割合）。0.3 なら 0.7〜1.3 倍。同じテンポで出てくる感じを消す。平均は変わらない。")]
+        [Range(0f, 0.9f)]
+        [SerializeField] private float respawnJitter = 0.3f;
+
+        [Tooltip("鳥居から定位置まで歩く道の、横へのふくらみの最大（m）。客ごとに左右どちらかへ少し曲がって歩く。集団客はそろって曲がる。")]
+        [Min(0f)]
+        [SerializeField] private float walkCurveMax = 0.8f;
+
+        [Tooltip("移動客が往復のはしで立ち止まる秒数。止まっているあいだはカメラの方を向く。")]
+        [Min(0f)]
+        [SerializeField] private float movingTurnPause = 0.5f;
+
+        [Tooltip("救われた客が鳥居で振り返って会釈する秒数（exitToTorii が ON のときだけ）。退場の秒数（3秒）の中で行うので、消えるタイミングは変わらない。")]
+        [Min(0f)]
+        [SerializeField] private float exitFarewellSeconds = 0.8f;
+
+        private int _ticketSerial;
 
         // ---- 客ごとのばらつき ----
         [Header("客ごとのばらつき")]
@@ -860,7 +882,7 @@ namespace Toufuku.Rescue.Mock
 
             while (have < want)
             {
-                _tickets.Add(respawnDelay);
+                _tickets.Add(NextRespawnDelay());
                 have++;
             }
 
@@ -875,6 +897,15 @@ namespace Toufuku.Rescue.Mock
                 _tickets.RemoveAt(_tickets.Count - 1);
                 have--;
             }
+        }
+
+        // 補充までの待ち。respawnJitter のぶんだけ客ごとに前後させる（平均は respawnDelay のまま）
+        private float NextRespawnDelay()
+        {
+            if (respawnJitter <= 0f) return respawnDelay;
+
+            DeterministicRandom rng = PlaytestRandom.TryFor(PlaytestStreams.RespawnJitter, ++_ticketSerial);
+            return Mathf.Max(0f, respawnDelay * (1f + PlaytestRandom.Range(rng, -respawnJitter, respawnJitter)));
         }
 
         // チケットの待ち時間を進めて、条件をみたした1つだけを発動させる
@@ -1071,6 +1102,12 @@ namespace Toufuku.Rescue.Mock
                 }
             }
 
+            // 歩く道を少し横へふくらませる。集団客はそろって曲がる。学習の客はまっすぐ歩かせる
+            if (companionOf != null)
+                member.WalkCurve = companionOf.WalkCurve;
+            else if (!learning && walkCurveMax > 0f)
+                member.WalkCurve = PlaytestRandom.Range(PlaytestRandom.TryFor(PlaytestStreams.WalkCurve, id), -walkCurveMax, walkCurveMax);
+
             if (slot != null) slot.Occupant = member;
 
             // #93: グループに入れる。入った人は、グループ全員が終わるまで帰らない
@@ -1108,7 +1145,7 @@ namespace Toufuku.Rescue.Mock
                 else
                 {
                     if (member.Motion != null) member.Walker.Arrived += member.Motion.NotifyArrived;
-                    member.Walker.Begin(origin, destination, walkDuration, walkEase, member.PauseAt, member.PauseSeconds);
+                    member.Walker.Begin(origin, destination, walkDuration, walkEase, member.PauseAt, member.PauseSeconds, member.WalkCurve);
                     if (member.Motion != null && !member.Walker.IsWalking) member.Motion.NotifyArrived();
                 }
             }
@@ -1132,6 +1169,9 @@ namespace Toufuku.Rescue.Mock
             if (motion == null) motion = m.Go.AddComponent<CustomerMotion>();
 
             motion.SetExitPoints(exitWalk ? ExitPointsFor(m, destination) : null);
+            // 鳥居へ帰るときだけ、救われた客が最後に振り返って会釈する
+            motion.FarewellSeconds = exitWalk && exitToTorii ? exitFarewellSeconds : 0f;
+            motion.PatrolTurnPause = movingTurnPause;
             if (patrol)
             {
                 // 歩き出す向きも「客ID × 使いみち」のシードで決める（同じシードなら同じ道になる）

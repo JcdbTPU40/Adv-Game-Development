@@ -57,6 +57,10 @@ PrefabInstance:
       value: 0.15
       objectReference: {fileID: 0}
     - target: {fileID: 4878657082004175349, guid: f0aa4a01810ce754aaeb8b07936f465f, type: 3}
+      propertyPath: useModelMaterials
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4878657082004175349, guid: f0aa4a01810ce754aaeb8b07936f465f, type: 3}
       propertyPath: tintOnlyRenderers.Array.size
       value: 7
       objectReference: {fileID: 0}
@@ -174,6 +178,9 @@ MonoBehaviour:
   groupFacingRange: {x: 0.2, y: 0.7}
   groupWaitingFacing: 0.85
   groupFacingTempo: 0.25
+  rejoiceSeconds: 1.5
+  lookAroundAngle: 50
+  lookAroundTempo: 0.6
 --- !u!1001 &4213822017240284983
 PrefabInstance:
   m_ObjectHideFlags: 0
