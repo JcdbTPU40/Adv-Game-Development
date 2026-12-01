@@ -25,6 +25,12 @@ namespace Toufuku.Playtest
         public const int Group = 9;
         // 参道のとちゅうで立ち止まって見回すかどうかと、その場所・長さ（#93）
         public const int WalkPause = 10;
+        // 鳥居から定位置まで歩く道の、横へのふくらみ
+        public const int WalkCurve = 11;
+        // 補充までの待ち時間のゆらぎ（客IDではなく、補充チケットの通し番号で引く）
+        public const int RespawnJitter = 12;
+        // 天候の抽選（客IDではなく、抽選の通し番号で引く。WeatherController）
+        public const int Weather = 13;
     }
 
     /*

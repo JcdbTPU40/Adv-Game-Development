@@ -52,6 +52,34 @@ namespace Toufuku.Rescue.Tests
             Assert.AreEqual(0f, PatrolPath.Offset(0f, 5f, 1));
         }
 
+        [TestCase(0f, 1.5f)]     // 真ん中から右端まで
+        [TestCase(1f, 0.5f)]
+        [TestCase(1.5f, 3f)]     // ちょうど右端 → 次は左端（はばぶん）
+        [TestCase(3f, 1.5f)]     // 真ん中を通過中 → 左端まで
+        [TestCase(4.5f, 3f)]     // ちょうど左端 → 次は右端
+        [TestCase(6f, 1.5f)]     // 1往復して真ん中 → 右端まで
+        public void 次に折り返すはしまでの残りの道のり(float travelled, float expected)
+        {
+            Assert.AreEqual(expected, PatrolPath.DistanceToTurn(3f, travelled), 0.0001f);
+        }
+
+        [Test]
+        public void 残りの道のりぶん進むとちょうどはしに着く()
+        {
+            float travelled = 0.4f;
+            for (int turn = 0; turn < 6; turn++)
+            {
+                travelled += PatrolPath.DistanceToTurn(3f, travelled);
+                Assert.AreEqual(1.5f, Mathf.Abs(PatrolPath.Offset(3f, travelled, 1)), 0.001f, $"turn={turn}");
+            }
+        }
+
+        [Test]
+        public void 幅0なら折り返しまでの道のりも0()
+        {
+            Assert.AreEqual(0f, PatrolPath.DistanceToTurn(0f, 5f));
+        }
+
         [TestCase(8f, 7f)]      // 右端 8.5 に経路の端を合わせる
         [TestCase(-8.4f, -7f)]
         [TestCase(2f, 2f)]

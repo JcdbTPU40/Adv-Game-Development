@@ -22,6 +22,9 @@ namespace Toufuku.Rescue.Mock
         private float _pauseAt;
         private float _pauseSeconds;
         private float _pauseElapsed;
+        // 道の横へのふくらみ（m。プラスなら進む向きの右へ）と、その横向き。出発と到着の位置は変えないで、とちゅうだけ弓なりにする
+        private float _curve;
+        private Vector3 _side;
 
         // 歩いている途中かどうか（立ち止まっている間もふくむ）。Director はこれを見て「定位置に着いた人数」を数える
         public bool IsWalking => _walking;
@@ -54,7 +57,10 @@ namespace Toufuku.Rescue.Mock
             float t = _duration > 0.0001f ? Mathf.Clamp01(_elapsed / _duration) : 1f;
             float eased = _ease != null ? _ease.Evaluate(t) : t;
 
-            transform.position = Vector3.LerpUnclamped(_from, _to, eased);
+            Vector3 p = Vector3.LerpUnclamped(_from, _to, eased);
+            // まん中でいちばんふくらんで、出発と到着では 0 にもどる
+            if (_curve != 0f) p += _side * (Mathf.Sin(Mathf.Clamp01(eased) * Mathf.PI) * _curve);
+            transform.position = p;
 
             if (t >= 1f)
             {
@@ -68,8 +74,9 @@ namespace Toufuku.Rescue.Mock
             鳥居の位置から定位置に歩き始める
             pauseAt / pauseSeconds: #93 とちゅうで立ち止まって見回す場所（歩く時間の割合 0〜1）と長さ（秒）。0 秒なら止まらない
               集団客は同じ値を全員に渡して、そろって止まる
+            curve: 道の横へのふくらみ（m）。プラスなら進む向きの右へ、マイナスなら左へ弓なりに歩く。0 ならまっすぐ
         */
-        public void Begin(Vector3 from, Vector3 to, float duration, AnimationCurve ease, float pauseAt = 0f, float pauseSeconds = 0f)
+        public void Begin(Vector3 from, Vector3 to, float duration, AnimationCurve ease, float pauseAt = 0f, float pauseSeconds = 0f, float curve = 0f)
         {
             _from = from;
             _to = to;
@@ -80,6 +87,11 @@ namespace Toufuku.Rescue.Mock
             _pauseSeconds = Mathf.Max(0f, pauseSeconds);
             _pauseElapsed = 0f;
             _walking = _duration > 0.0001f;
+
+            Vector3 along = to - from;
+            along.y = 0f;
+            _side = along.sqrMagnitude > 0.0001f ? Vector3.Cross(Vector3.up, along.normalized) : Vector3.zero;
+            _curve = curve;
 
             transform.position = _walking ? from : to;
         }
@@ -92,6 +104,7 @@ namespace Toufuku.Rescue.Mock
             _elapsed = 0f;
             _duration = 0f;
             _pauseSeconds = 0f;
+            _curve = 0f;
             _walking = false;
             transform.position = position;
         }

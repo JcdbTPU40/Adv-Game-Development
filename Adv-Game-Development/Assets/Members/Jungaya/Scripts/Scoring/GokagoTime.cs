@@ -36,7 +36,7 @@ public class GokagoTime : MonoBehaviour
     [Header("イベント（カットイン/HUD/SE/天候フック用）")]
     public UnityEvent onGokagoStart;
     public UnityEvent onGokagoEnd;
-    [Tooltip("天候の強制晴朗化フック。天候システム実装後にここへ繋ぐ（現状はログのみ）。")]
+    [Tooltip("天候の強制晴朗化フック。WeatherController が実行中に自分でつなぐ（見た目だけ晴にして、onGokagoEnd でもどす）。")]
     public UnityEvent onWeatherClearRequest;
 
     readonly GokagoProgress _progress = new GokagoProgress();
@@ -117,8 +117,7 @@ public class GokagoTime : MonoBehaviour
         Debug.Log($"[Gokago] ご加護タイム発動！ {durationSeconds}秒間 x{blessingMultiplier}");
         onGokagoStart?.Invoke();
 
-        // 天気をむりやり晴れにする（フックを呼ぶだけ。天気の本体はまだなくてOK）
-        Debug.Log("[Gokago] 天候フック: 強制晴朗化を要求");
+        // 天気の見た目をむりやり晴れにする（WeatherController が受け取る。シーンになければ何も起きない）
         onWeatherClearRequest?.Invoke();
     }
 
