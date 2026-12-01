@@ -1009,9 +1009,9 @@ MonoBehaviour:
   screenFlashColor: {r: 1, g: 1, b: 1, a: 1}
   screenFlashSortingOrder: -50
   thunderClip: {fileID: 0}
-  thunderVolume: 0.9
+  thunderVolume: 2
   strikeClip: {fileID: 8300000, guid: 33209ac8640d54a4a868c89c47b25a4c, type: 3}
-  strikeVolume: 2.5
+  strikeVolume: 3
   thunderDelay: {x: 0.5, y: 2.2}
 --- !u!114 &304475789
 MonoBehaviour:
