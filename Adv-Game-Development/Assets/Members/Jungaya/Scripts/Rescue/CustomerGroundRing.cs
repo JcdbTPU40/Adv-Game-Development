@@ -31,8 +31,10 @@ namespace Toufuku.Rescue
         public class Style
         {
             [Header("大きさ（当たり判定の半径に対する倍率）")]
-            [Tooltip("危険円の半径。1 で当たり判定の外周と同じ大きさ。")]
+            [Tooltip("危険円の半径（D=100 のとき）。1 で当たり判定の外周と同じ大きさ。")]
             [Min(0.05f)] public float dangerRadiusScale = 1.00f;
+            [Tooltip("D が 50 以下のときの危険円の大きさ（上の半径に対する割合）。D が上がるほど 1 に近づいて広がる。")]
+            [Range(0.05f, 1f)] public float dangerMinRadiusRatio = 0.5f;
             [Tooltip("二重円の内側の輪の半径。")]
             [Min(0.05f)] public float priorityInnerRadiusScale = 1.10f;
             [Tooltip("二重円の外側の輪の半径。")]
@@ -55,7 +57,6 @@ namespace Toufuku.Rescue
             public Color dangerFarColor = new Color(1f, 0.12f, 0.12f, 0.95f);
             [Tooltip("二重円。待機列からも読めるよう明るく不透明に。")]
             public Color priorityColor = new Color(1f, 0.92f, 0.45f, 1f);
-            CustomerRescue _customerRescue;
 
             [Header("動き")]
             [Tooltip("危険円が脈打つ速さ（回/秒）。D=85 以上で明るさが脈打つ（付録B UI.DANGER）。")]
@@ -102,10 +103,13 @@ namespace Toufuku.Rescue
 
         MockCustomerTag _customerColor;
 
-        Color RescueColor()
+        // 二重円の色。客のお守り色に合わせる。名札（MockCustomerTag）が無い客は設定の色（style.priorityColor）を使う
+        // 共有の Style は書きかえない（GroundRingDirector が全員に同じ Style を配っているため）
+        Color PriorityColor()
         {
-            _customerColor = GetComponent<MockCustomerTag>();
-            return _customerColor.assignedColor;
+            // 名札はあとから付くことがあるので、見つかるまでは探しなおす
+            if (_customerColor == null) TryGetComponent(out _customerColor);
+            return _customerColor != null ? _customerColor.AssignedColor : style.priorityColor;
         }
 
         void Awake()
@@ -126,7 +130,6 @@ namespace Toufuku.Rescue
             if (_state == null || _root == null) return;
 
             // 足元に置きなおす（客が歩いても、円は地面に水平なままついていく）
-            style.priorityColor = RescueColor();
             _root.position = FeetPosition();
             _root.rotation = Quaternion.identity;
 
@@ -139,10 +142,8 @@ namespace Toufuku.Rescue
 
         void UpdateDangerRing(float danger, bool rescueTarget)
         {
-            //bool show = DangerRingDisplay.ShowsDangerRing(danger, rescueTarget);
-            // 赤い危険円を常時表示
-            bool show = true;
-            _danger.enabled = show;
+            // まだ救える客（active・未救済・非黒客・R>0）には D に関係なく出す。救済が済んだら消える
+            bool show = rescueTarget;
             _danger.enabled = show;
             if (!show) return;
 
@@ -156,8 +157,8 @@ namespace Toufuku.Rescue
                 color.a *= Mathf.Lerp(0.45f, 1f, pulse);
             }
 
-            // Dが高くなるほどリングを小さくする
-            float radiusScale = Mathf.Lerp(1f, 0f, amount);
+            // D が高くなるほど広げる。いちばん大きいとき（D=100）に当たり判定の外周と重なり、二重円の内側におさまる
+            float radiusScale = Mathf.Lerp(style.dangerMinRadiusRatio, 1f, amount);
 
             _dangerRadius = SetRing(
                 _danger,
@@ -170,8 +171,8 @@ namespace Toufuku.Rescue
 
         void UpdatePriorityRing(float danger, bool rescueTarget)
         {
-            //bool show = DangerRingDisplay.ShowsPriorityRing(PriorityRescue.IsPriority(_id), rescueTarget);
-            bool show = true;
+            // まだ救える客の全員に出す（優先の相手だけにはしぼらない）。救済が済んだら消える
+            bool show = rescueTarget;
 
             _priorityInner.enabled = show;
             _priorityOuter.enabled = show;
@@ -192,8 +193,9 @@ namespace Toufuku.Rescue
             float grow = 1f + style.priorityBreathAmount * (breath - 0.5f) * 2f;
 
             float r = Radius();
-            _innerRadius = SetRing(_priorityInner, _innerRadius, r * style.priorityInnerRadiusScale, style.priorityWidth, style.priorityColor);
-            _outerRadius = SetRing(_priorityOuter, _outerRadius, r * style.priorityOuterRadiusScale * grow, style.priorityWidth, style.priorityColor);
+            Color color = PriorityColor();
+            _innerRadius = SetRing(_priorityInner, _innerRadius, r * style.priorityInnerRadiusScale, style.priorityWidth, color);
+            _outerRadius = SetRing(_priorityOuter, _outerRadius, r * style.priorityOuterRadiusScale * grow, style.priorityWidth, color);
         }
 
         // 見た目の設定を入れかえる（GroundRingDirector がシーン全体に配る）
