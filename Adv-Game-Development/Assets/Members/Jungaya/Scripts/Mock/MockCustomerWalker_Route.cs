@@ -40,6 +40,12 @@ namespace Toufuku.Rescue.Mock
         [SerializeField, Min(0f)]
         private float waitMaxSeconds = 4f;
 
+        [Header("障害物との衝突")]
+        [SerializeField] private LayerMask obstacleLayer;
+        [SerializeField, Min(0f)] private float collisionPadding = 0.1f;
+        [SerializeField, Min(0.1f)] private float collisionHeight = 1.0f;
+        [SerializeField, Min(0.1f)] private float collisionRadius = 0.3f;
+
         [Header("開始設定")]
         [SerializeField]
         private bool startAutomatically = true;
@@ -101,6 +107,18 @@ namespace Toufuku.Rescue.Mock
         [SerializeField]
         private Transform visualRoot;
 
+        [Header("灯篭の間の通過地点")]
+        [SerializeField] private float lanternPassX = 0f;
+        [SerializeField] private float lanternPassZ = 26.46f;
+
+        [Header("PraySpot到着後のおみくじ移動")]
+        [SerializeField]
+        private Vector3 lotteryAfterPrayPosition =
+    new Vector3(-8.69f, 0f, 25.5f);
+
+        [SerializeField, Range(0f, 100f)]
+        private float dangerThreshold = 50f;
+
         private Quaternion _visualBaseRotation;
 
         private bool _startRequested;
@@ -113,6 +131,8 @@ namespace Toufuku.Rescue.Mock
             ToChouzuya,
             WaitingAtChouzuya,
             ToPraySpot,
+            WaitingAtPraySpot,
+            ToLotteryAfterPray,
             Finished
         }
 
@@ -127,6 +147,8 @@ namespace Toufuku.Rescue.Mock
         private Vector3 _currentTarget;
 
         private bool _walking;
+
+        private bool _lotteryDecisionMade = false;
 
         public bool IsWalking => _walking;
         public bool IsPaused =>
@@ -144,6 +166,10 @@ namespace Toufuku.Rescue.Mock
         // Directorから受け取る、この客専用の最終配置位置
         private Vector3 _assignedDestination;
         private bool _hasAssignedDestination;
+
+        // 障害物回避用
+        private bool _isAvoidingObstacle;
+        private Vector3 _avoidanceTarget;
 
         private float GetLaneX()
         {
@@ -312,9 +338,51 @@ namespace Toufuku.Rescue.Mock
                     }
                     break;
 
+                case RouteState.WaitingAtPraySpot:
+                    {
+                        CustomerState customerState = GetComponent<CustomerState>();
+
+                        if (customerState == null || customerState.IsFinished)
+                            break;
+
+                        if (!_lotteryDecisionMade &&
+                            customerState.Danger > dangerThreshold)
+                        {
+                            _lotteryDecisionMade = true;
+
+                            if (Random.value < 0.5f)
+                            {
+                                StartMovingToLotteryAfterPray();
+                            }
+                            else
+                            {
+                                if (logRoute)
+                                    Debug.Log($"[Route] おみくじ売り場への移動を抽選で見送り: {name}", this);
+                            }
+                        }
+
+                        break;
+                    }
+
+                case RouteState.ToLotteryAfterPray:
+                    MoveToTarget();
+
+                    if (ReachedTarget())
+                    {
+                        _routeState = RouteState.Finished;
+                        _routeActive = false;
+                        _walking = false;
+
+                        if (logRoute)
+                            Debug.Log($"[Route] おみくじ売り場に到着: {name}", this);
+                    }
+                    break;
+
                 case RouteState.Finished:
                     _walking = false;
                     break;
+
+
             }
         }
 
@@ -413,6 +481,40 @@ namespace Toufuku.Rescue.Mock
         }
 
         /// <summary>
+        /// PraySpot到着後、危険度が上がった客をおみくじ売り場へ移動させる。
+        /// </summary>
+        private void StartMovingToLotteryAfterPray()
+        {
+            _routeState = RouteState.ToLotteryAfterPray;
+
+            _finalTarget = lotteryAfterPrayPosition;
+            _finalTarget.y = transform.position.y;
+
+            // 灯篭の間を経由する
+            _waypoint = new Vector3(
+                lanternPassX,
+                transform.position.y,
+                lanternPassZ
+            );
+
+            _useWaypoint = true;
+            _isAvoidingObstacle = false;
+
+            _currentTarget = _waypoint;
+
+            _walking = true;
+
+            FaceTarget(_currentTarget);
+
+            if (logRoute)
+            {
+                Debug.Log(
+                    $"[Route] 危険度が{dangerThreshold}を超えたため、おみくじ売り場へ移動: {name}",
+                    this);
+            }
+        }
+
+        /// <summary>
         /// 手水舎に到着したときの待機処理。
         /// </summary>
         private void BeginChouzuyaWait()
@@ -440,24 +542,23 @@ namespace Toufuku.Rescue.Mock
         {
             _routeState = RouteState.ToPraySpot;
 
-            // Directorから受け取った、この客専用の配置位置を使う
-            Vector3 target = _hasAssignedDestination? _assignedDestination: praySpotPosition;
+            _finalTarget = _hasAssignedDestination
+                           ? _assignedDestination
+                           : praySpotPosition;
 
-            target.z += 2f; // PraySpotより0.8m手前にする
-            target.y = transform.position.y;
+            _finalTarget.z += 2f;
 
-            _currentTarget = target;
-            _walking = true;
+            // 灯篭の中央を通る中継地点
+            _waypoint = new Vector3(
+                lanternPassX,
+                transform.position.y,
+                lanternPassZ
+            );
+
+            _useWaypoint = true;
+            _currentTarget = _waypoint;
 
             FaceTarget(_currentTarget);
-            RotateVisual(90f);
-
-            if (logRoute)
-            {
-                Debug.Log(
-                    $"[Route] PraySpotへ移動開始: {name} / X={target.x} Z={target.z}",
-                    this);
-            }
         }
 
         /// <summary>
@@ -465,29 +566,206 @@ namespace Toufuku.Rescue.Mock
         /// </summary>
         private void MoveToTarget()
         {
-            Vector3 nextPosition = Vector3.MoveTowards(
-                transform.position,
-                _currentTarget,
-                routeSpeed * Time.deltaTime);
+            Vector3 current = transform.position;
+            current.y = 0f;
 
-            transform.position = nextPosition;
+            // 通常時は本来の目的地、回避中は一時的な目的地へ向かう
+            Vector3 target = _isAvoidingObstacle
+                ? _avoidanceTarget
+                : _currentTarget;
+
+            target.y = current.y;
+
+            Vector3 direction = target - current;
+            direction.y = 0f;
+
+            float moveDistance = routeSpeed * Time.deltaTime;
+
+            if (direction.sqrMagnitude > 0.0001f)
+            {
+                direction.Normalize();
+
+                Vector3 bottom = transform.position
+                               + Vector3.up * collisionRadius;
+
+                Vector3 top = transform.position
+                            + Vector3.up * Mathf.Max(
+                                collisionRadius,
+                                collisionHeight - collisionRadius);
+
+                // 回避中でなければ、障害物を検知して迂回先を設定
+                if (!_isAvoidingObstacle &&
+                    Physics.CapsuleCast(
+                        bottom,
+                        top,
+                        collisionRadius,
+                        direction,
+                        out RaycastHit hit,
+                        moveDistance + collisionPadding,
+                        obstacleLayer,
+                        QueryTriggerInteraction.Ignore))
+                {
+                    Debug.Log(
+        $"[MoveBlock] {name} blocked by {hit.collider.name}",
+        hit.collider
+    );
+                    CreateAvoidanceTarget(hit, direction);
+                }
+
+                // 回避先、または通常の目的地へ移動
+                if (_isAvoidingObstacle)
+                {
+                    target = _avoidanceTarget;
+                    target.y = current.y;
+
+                    direction = target - current;
+                    direction.y = 0f;
+
+                    if (direction.sqrMagnitude > 0.0001f)
+                    {
+                        direction.Normalize();
+
+                        // 回避先への移動も障害物判定する
+                        if (Physics.CapsuleCast(
+                            bottom,
+                            top,
+                            collisionRadius,
+                            direction,
+                            out RaycastHit avoidHit,
+                            moveDistance,
+                            obstacleLayer,
+                            QueryTriggerInteraction.Ignore))
+                        {
+                            moveDistance = Mathf.Max(
+                                0f,
+                                avoidHit.distance - collisionPadding);
+                        }
+
+                        transform.position += direction * moveDistance;
+                    }
+                }
+                else
+                {
+                    transform.position += direction * moveDistance;
+                }
+            }
+
             _walking = true;
 
-            // 経由地点に着いたら、本来の目的地へ進む
+            // 回避先に到着したら通常ルートへ戻る
+            if (_isAvoidingObstacle)
+            {
+                if (Vector3.Distance(
+                    transform.position,
+                    _avoidanceTarget) <= arrivalDistance)
+                {
+                    _isAvoidingObstacle = false;
+                    FaceTarget(_currentTarget);
+                }
+
+                return;
+            }
+
+            // 既存の経由地点処理
             if (_useWaypoint)
             {
-                Vector3 current = transform.position;
-                current.y = 0f;
+                Vector3 waypointPosition = transform.position;
+                waypointPosition.y = 0f;
 
                 Vector3 waypoint = _waypoint;
                 waypoint.y = 0f;
 
-                if (Vector3.Distance(current, waypoint) <= arrivalDistance)
+                if (Vector3.Distance(waypointPosition, waypoint) <= arrivalDistance)
                 {
                     _useWaypoint = false;
                     _currentTarget = _finalTarget;
                     FaceTarget(_currentTarget);
                 }
+            }
+        }
+
+        private void CreateAvoidanceTarget(
+    RaycastHit hit,
+    Vector3 forward)
+        {
+            Vector3 right = Vector3.Cross(
+                Vector3.up,
+                forward).normalized;
+
+            Bounds bounds = hit.collider.bounds;
+
+            Vector3 extents = bounds.extents;
+
+            float forwardExtent =
+                Mathf.Abs(forward.x) * extents.x +
+                Mathf.Abs(forward.z) * extents.z;
+
+            float sideExtent =
+                Mathf.Abs(right.x) * extents.x +
+                Mathf.Abs(right.z) * extents.z;
+
+            float sideDistance =
+                sideExtent + collisionRadius + collisionPadding;
+
+            float forwardDistance =
+                forwardExtent + collisionRadius + collisionPadding;
+
+            Vector3 center = bounds.center;
+            center.y = transform.position.y;
+
+            Vector3 leftTarget =
+                center - right * sideDistance
+                + forward * forwardDistance;
+
+            Vector3 rightTarget =
+                center + right * sideDistance
+                + forward * forwardDistance;
+
+            // 左右の候補地点まで障害物がないか確認
+            bool leftBlocked = IsPathBlocked(leftTarget);
+            bool rightBlocked = IsPathBlocked(rightTarget);
+
+            if (leftBlocked && rightBlocked)
+            {
+                if (logRoute)
+                {
+                    Debug.Log(
+                        $"[Route] 左右の迂回先が塞がれています: {name}",
+                        this);
+                }
+
+                return;
+            }
+
+            if (!leftBlocked && !rightBlocked)
+            {
+                float leftDistance =
+                    Vector3.Distance(transform.position, leftTarget);
+
+                float rightDistance =
+                    Vector3.Distance(transform.position, rightTarget);
+
+                _avoidanceTarget =
+                    leftDistance < rightDistance
+                    ? leftTarget
+                    : rightTarget;
+            }
+            else
+            {
+                _avoidanceTarget = leftBlocked
+                    ? rightTarget
+                    : leftTarget;
+            }
+
+            _isAvoidingObstacle = true;
+
+            FaceTarget(_avoidanceTarget);
+
+            if (logRoute)
+            {
+                Debug.Log(
+                    $"[Route] 障害物を回避: {name} / {_avoidanceTarget}",
+                    this);
             }
         }
 
@@ -541,14 +819,14 @@ namespace Toufuku.Rescue.Mock
             _hasFinishedRoute = true;
             _startRequested = false;
 
-            _routeState = RouteState.Finished;
-            _routeActive = false;
+            // ここではルートを終了せず、PraySpotで危険度を監視する
+            _routeState = RouteState.WaitingAtPraySpot;
+            _routeActive = true;
             _walking = false;
 
             if (logRoute)
-                Debug.Log($"[Route] PraySpot到着・停止: {name}", this);
+                Debug.Log($"[Route] PraySpot到着・危険度の監視開始: {name}", this);
 
-            // PraySpotに到着したので危険度の計測を開始
             CustomerState customerState = GetComponent<CustomerState>();
 
             if (customerState != null)
@@ -625,6 +903,36 @@ namespace Toufuku.Rescue.Mock
 
             visualRoot.localRotation =
                 _visualBaseRotation * Quaternion.Euler(0f, angle, 0f);
+        }
+
+        private bool IsPathBlocked(Vector3 target)
+        {
+            Vector3 direction = target - transform.position;
+            direction.y = 0f;
+
+            float distance = direction.magnitude;
+
+            if (distance <= 0.01f)
+                return false;
+
+            direction.Normalize();
+
+            Vector3 bottom = transform.position
+                           + Vector3.up * collisionRadius;
+
+            Vector3 top = transform.position
+                        + Vector3.up * Mathf.Max(
+                            collisionRadius,
+                            collisionHeight - collisionRadius);
+
+            return Physics.CapsuleCast(
+                bottom,
+                top,
+                collisionRadius,
+                direction,
+                distance,
+                obstacleLayer,
+                QueryTriggerInteraction.Ignore);
         }
     }
 }

@@ -410,7 +410,14 @@ namespace Toufuku.Tutorial
                 BaseRotation = go.transform.rotation,
                 BaseScale = go.transform.localScale
             };
-            if (c.State != null) c.State.LockDanger(priority ? settings.priorityDanger : 0f);
+            if (c.State != null)
+            {
+                // チュートリアル客は配置された時点でActiveにする
+                c.State.Arrive();
+
+                // 二重円の客は危険度を固定する
+                c.State.LockDanger(priority ? settings.priorityDanger : 0f);
+            }
             _customers.Add(c);
 
             Log($"学習の客を置きました: {color}（帯 {band}{(priority ? $"・D={settings.priorityDanger:0} 固定の二重円" : "")}）ID={CustomerSpawnId.Of(go)}");
