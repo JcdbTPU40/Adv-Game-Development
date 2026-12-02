@@ -68,7 +68,7 @@ namespace Toufuku.Rescue
 
             [Header("地面との重なり")]
             [Tooltip("地面へのめり込みを避けるための持ち上げ（m）。")]
-            [Min(0f)] public float groundOffset = 0.02f;
+            [Min(0f)] public float groundOffset = 1f;
             [Tooltip("円の分割数。多いほど滑らかで重い。")]
             [Range(12, 128)] public int segments = 48;
         }

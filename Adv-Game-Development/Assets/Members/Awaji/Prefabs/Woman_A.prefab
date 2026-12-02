@@ -505,10 +505,10 @@ Rigidbody:
     m_Bits: 0
   m_ImplicitCom: 1
   m_ImplicitTensor: 1
-  m_UseGravity: 0
+  m_UseGravity: 1
   m_IsKinematic: 1
   m_Interpolate: 0
-  m_Constraints: 84
+  m_Constraints: 80
   m_CollisionDetection: 0
 --- !u!114 &8603409311743915179
 MonoBehaviour:
@@ -808,9 +808,32 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Toufuku.Rescue.Mock.MockCustomerWalker_Route
   routeSpeed: 4.5
+  arrivalDistance: 0.5
+  lotteryPosition: {x: 0, y: 1, z: 14.06}
+  chouzuyaPosition: {x: 6, y: 1, z: 14}
+  praySpotPosition: {x: 0, y: 1, z: 40}
+  chouzuyaCheckMinZ: 8
+  chouzuyaCheckMaxZ: 10
+  lotteryMinZ: 8
+  lotteryMaxZ: 10
   waitMinSeconds: 2
   waitMaxSeconds: 4
+  startAutomatically: 1
   logRoute: 1
+  chouzuyaRandomX: 1.5
+  chouzuyaRandomZ: 2
+  praySpotRandomX: 4
+  praySpotRandomZ: 2.5
+  groupPraySpotRandomX: 1
+  groupPraySpotRandomZ: 0.4
+  avoidCenterX: 0.3
+  avoidCenterZ: 10
+  leftLaneX: -1
+  rightLaneX: 1
+  gatePassedZ: 6
+  laneChangeZ: 9
+  centerAvoidHalfWidth: 2
+  visualRoot: {fileID: 3249586933590872651}
 --- !u!4 &3249586933590872651 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: cf1963f7621dd0a4bab609bddd0a4c73, type: 3}

@@ -235,6 +235,18 @@ namespace Toufuku.Rescue.Mock
         [Tooltip("定位置どうしの最小間隔。近すぎる配置を弾く。")]
         [SerializeField] private float minSlotDistance = 2.2f;
 
+        [Header("中央の配置回避")]
+        [SerializeField]
+        private bool avoidCenterArea = true;
+
+        [Tooltip("中央から左右に避ける範囲")]
+        [SerializeField]
+        private float centerAvoidX = 2.0f;
+
+        [Tooltip("中央から前後に避ける範囲")]
+        [SerializeField]
+        private float centerAvoidZ = 1.5f;
+
         [Tooltip("最小間隔を満たす位置を探す試行回数。満たせなければ一番マシな候補を採用。")]
         [SerializeField] private int slotPlacementAttempts = 30;
 
@@ -255,6 +267,22 @@ namespace Toufuku.Rescue.Mock
         [Tooltip("DistanceFromOrigin のとき、正面から左右に振ってよい角度（度）。近い帯で客が画面の横へはみ出さないようにする。")]
         [Range(0f, 89f)]
         [SerializeField] private float maxLateralAngle = 40f;
+
+        [Header("神社入口の配置回避")]
+        [SerializeField]
+        private bool avoidEntranceArea = true;
+
+        [Tooltip("神社入口の中心位置")]
+        [SerializeField]
+        private Transform entranceCenter;
+
+        [Tooltip("入口から左右に避ける範囲")]
+        [SerializeField]
+        private float entranceAvoidX = 2.0f;
+
+        [Tooltip("入口から前後に避ける範囲")]
+        [SerializeField]
+        private float entranceAvoidZ = 2.0f;
 
         // ---- 客の種類（#62） ----
         [Header("客種（#62：通常・移動・遠方・欲張り）")]
@@ -306,6 +334,14 @@ namespace Toufuku.Rescue.Mock
                  "体の直径 1m ＋余裕。これより近いと歩いて体が重なる。立っている客どうしは minSlotDistance で測る。")]
         [Min(0f)]
         [SerializeField] private float movingLaneClearance = 1.2f;
+
+        [Header("召喚位置の分散")]
+        [SerializeField] private float spawnRandomX = 2.0f;
+        [SerializeField] private float spawnRandomZ = 1.0f;
+
+        [Header("客の左右レーン")]
+        [SerializeField] private float leftSpawnX = -4f;
+        [SerializeField] private float rightSpawnX = 4f;
 
         // ---- 退場の歩き（#62） ----
         [Header("退場歩行（#62）")]
@@ -1054,9 +1090,26 @@ namespace Toufuku.Rescue.Mock
             }
 
             // #93: 集団客は定位置のまわりに並んで、鳥居からも同じ並びのまま歩いてくる
-            Vector3 formation = group != null ? CustomerGroup.FormationOffset(groupIndex, groupSize, groupSpacing) : Vector3.zero;
+            Vector3 formation = group != null? CustomerGroup.FormationOffset(groupIndex, groupSize, groupSpacing): Vector3.zero;
+
+            // Z方向の分散だけを縮小する
+            formation.z *= 0.1f;
+
             Vector3 destination = anchor + formation;
-            Vector3 origin = ToriiPosition + formation;
+            // 客IDを基準に左右を決定する。
+            // 集団客は全員同じ側にする。
+            int laneSide = group != null
+                ? ((group.Id % 2 == 0) ? -1 : 1)
+                : ((id % 2 == 0) ? -1 : 1);
+
+            // 全員、鳥居の手前中央から召喚する
+            // 集団客も、この時点では横に広げない
+            Vector3 spawnOffset = new Vector3(
+                0f,
+                0f,
+                -2f + Random.Range(-spawnRandomZ, spawnRandomZ));
+
+            Vector3 origin = ToriiPosition + spawnOffset;
 
             GameObject go = Instantiate(
                 PrefabFor(id),
@@ -1093,6 +1146,18 @@ namespace Toufuku.Rescue.Mock
                 Anchor = anchor,
                 Span = slot != null && group != null ? CustomerGroup.Span(groupSize, groupSpacing) : 0f,
             };
+
+            if (member.Walker != null)
+            {
+                member.Walker.SetLane(laneSide);
+                member.Walker.SetDestination(destination);
+            }
+
+            // 集団客かどうかを CustomerState に設定
+            if (member.State != null)
+            {
+                member.State.IsGroupCustomer = (group != null);
+            }
 
             // #93: 立ち止まるかを決める。集団客の2人目からは1人目と同じにして、そろって止まる。学習の客は止めない
             if (companionOf != null)
@@ -1778,6 +1843,25 @@ namespace Toufuku.Rescue.Mock
                         customerY,
                         PlaytestRandom.Range(rng, Mathf.Min(b.zRange.x, b.zRange.y), Mathf.Max(b.zRange.x, b.zRange.y)));
 
+                // 神社の中央付近には客を配置しない
+                bool insideCenter = avoidCenterArea &&
+                    Mathf.Abs(candidate.x) < centerAvoidX &&
+                    Mathf.Abs(candidate.z) < centerAvoidZ;
+
+                // 神社入口付近には客を配置しない
+                if (avoidEntranceArea && entranceCenter != null)
+                {
+                    Vector3 offset = candidate - entranceCenter.position;
+
+                    if (Mathf.Abs(offset.x) < entranceAvoidX &&
+                        Mathf.Abs(offset.z) < entranceAvoidZ)
+                    {
+                        continue;
+                    }
+                }
+
+                if (insideCenter)
+                    continue;
                 float nearest = NearestSlotDistance(candidate, onlyOccupied) - Mathf.Max(0f, span) * 0.5f;
                 // 置き物（灯籠など）の上や、鳥居からの道が置き物を通る場所にはしかない
                 float obstacle = ObstacleMargin(candidate, span, false);

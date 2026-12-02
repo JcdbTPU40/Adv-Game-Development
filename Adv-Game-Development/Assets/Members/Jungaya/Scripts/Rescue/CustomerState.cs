@@ -111,6 +111,9 @@ namespace Toufuku.Rescue
         */
         public bool HoldExit { get; set; }
 
+        // 集団客かどうか
+        public bool IsGroupCustomer { get; set; }
+
         // 終わったけど、HoldExit で帰るのを待っている
         public bool IsExitPending => _exitPending;
 

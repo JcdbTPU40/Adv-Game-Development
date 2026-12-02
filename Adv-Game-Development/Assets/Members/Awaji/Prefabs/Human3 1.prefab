@@ -30,7 +30,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8ee4d0d85faaae6429f9d5c9a76f090a, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -8
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8ee4d0d85faaae6429f9d5c9a76f090a, type: 3}
       propertyPath: m_LocalRotation.w
@@ -307,7 +307,7 @@ CapsuleCollider:
   m_Radius: 0.5
   m_Height: 2
   m_Direction: 1
-  m_Center: {x: 0, y: 0.2, z: 0}
+  m_Center: {x: 0, y: 1, z: 0}
 --- !u!54 &4402706605412956593
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -330,10 +330,10 @@ Rigidbody:
     m_Bits: 0
   m_ImplicitCom: 1
   m_ImplicitTensor: 1
-  m_UseGravity: 0
+  m_UseGravity: 1
   m_IsKinematic: 1
   m_Interpolate: 0
-  m_Constraints: 4
+  m_Constraints: 0
   m_CollisionDetection: 0
 --- !u!114 &1958194520391149877
 MonoBehaviour:
@@ -605,9 +605,32 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Toufuku.Rescue.Mock.MockCustomerWalker_Route
   routeSpeed: 4.5
+  arrivalDistance: 0.5
+  lotteryPosition: {x: 0, y: 1, z: 14.06}
+  chouzuyaPosition: {x: 6, y: 1, z: 14}
+  praySpotPosition: {x: 0, y: 1, z: 40}
+  chouzuyaCheckMinZ: 8
+  chouzuyaCheckMaxZ: 10
+  lotteryMinZ: 8
+  lotteryMaxZ: 10
   waitMinSeconds: 2
   waitMaxSeconds: 4
+  startAutomatically: 1
   logRoute: 1
+  chouzuyaRandomX: 1.5
+  chouzuyaRandomZ: 2
+  praySpotRandomX: 4
+  praySpotRandomZ: 2.5
+  groupPraySpotRandomX: 1
+  groupPraySpotRandomZ: 0.4
+  avoidCenterX: 0.3
+  avoidCenterZ: 10
+  leftLaneX: -1
+  rightLaneX: 1
+  gatePassedZ: 6
+  laneChangeZ: 9
+  centerAvoidHalfWidth: 2
+  visualRoot: {fileID: 4293090562740203764}
 --- !u!137 &4090932405964501915 stripped
 SkinnedMeshRenderer:
   m_CorrespondingSourceObject: {fileID: 349960509726827652, guid: 8ee4d0d85faaae6429f9d5c9a76f090a, type: 3}

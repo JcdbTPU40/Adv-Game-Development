@@ -105,6 +105,11 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 2726310214897485720}
   m_SourcePrefab: {fileID: 100100000, guid: 60ba5cf80505ccd4fa7b918927a023f5, type: 3}
+--- !u!4 &155120939380841338 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 60ba5cf80505ccd4fa7b918927a023f5, type: 3}
+  m_PrefabInstance: {fileID: 409159962140900497}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &679138648678285760 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 60ba5cf80505ccd4fa7b918927a023f5, type: 3}
@@ -177,10 +182,10 @@ Rigidbody:
     m_Bits: 0
   m_ImplicitCom: 1
   m_ImplicitTensor: 1
-  m_UseGravity: 0
+  m_UseGravity: 1
   m_IsKinematic: 1
   m_Interpolate: 0
-  m_Constraints: 84
+  m_Constraints: 80
   m_CollisionDetection: 0
 --- !u!114 &1611078460967426831
 MonoBehaviour:
@@ -218,7 +223,7 @@ MonoBehaviour:
   rescuedExitSeconds: 3
   blackExitSeconds: 6
   hitColliders:
-  - {fileID: 0}
+  - {fileID: 50318522628436804}
   onDangerChanged:
     m_PersistentCalls:
       m_Calls: []
@@ -480,6 +485,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Toufuku.Rescue.Mock.MockCustomerWalker_Route
   routeSpeed: 4.5
+  arrivalDistance: 0.5
+  lotteryPosition: {x: 0, y: 1, z: 14.06}
+  chouzuyaPosition: {x: 6, y: 1, z: 14}
+  praySpotPosition: {x: 0, y: 1, z: 40}
+  chouzuyaCheckMinZ: 8
+  chouzuyaCheckMaxZ: 10
+  lotteryMinZ: 8
+  lotteryMaxZ: 10
   waitMinSeconds: 2
   waitMaxSeconds: 4
+  startAutomatically: 1
   logRoute: 1
+  chouzuyaRandomX: 1.5
+  chouzuyaRandomZ: 2
+  praySpotRandomX: 4
+  praySpotRandomZ: 2.5
+  groupPraySpotRandomX: 1
+  groupPraySpotRandomZ: 0.4
+  avoidCenterX: 0.3
+  avoidCenterZ: 10
+  leftLaneX: -1
+  rightLaneX: 1
+  gatePassedZ: 6
+  laneChangeZ: 9
+  centerAvoidHalfWidth: 2
+  visualRoot: {fileID: 155120939380841338}
