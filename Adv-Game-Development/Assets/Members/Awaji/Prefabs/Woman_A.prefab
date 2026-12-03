@@ -775,7 +775,7 @@ PrefabInstance:
     - target: {fileID: 5866666021909216657, guid: cf1963f7621dd0a4bab609bddd0a4c73, type: 3}
       propertyPath: m_Controller
       value: 
-      objectReference: {fileID: 9100000, guid: db5db9b6e897d8f4b9e65f0806687b37, type: 2}
+      objectReference: {fileID: 9100000, guid: 6a6cfe29d37d5f94ca893b50cab00e56, type: 2}
     - target: {fileID: 5866666021909216657, guid: cf1963f7621dd0a4bab609bddd0a4c73, type: 3}
       propertyPath: m_WarningMessage
       value: 
@@ -986,13 +986,13 @@ PrefabInstance:
       addedObject: {fileID: 4306430631029324269}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: cf1963f7621dd0a4bab609bddd0a4c73, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 8515659254244206664}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: cf1963f7621dd0a4bab609bddd0a4c73, type: 3}
-      insertIndex: -1
       addedObject: {fileID: -6607551378589667629}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: cf1963f7621dd0a4bab609bddd0a4c73, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1474204285622677019}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: cf1963f7621dd0a4bab609bddd0a4c73, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6669957992239542946}
     - targetCorrespondingSourceObject: {fileID: 5414574804824061142, guid: cf1963f7621dd0a4bab609bddd0a4c73, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1711831401618010956}
@@ -1284,43 +1284,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AimAssistTarget
   aimPoint: {fileID: 3249586933590872651}
---- !u!114 &8515659254244206664
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2761562772266223857}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 22de011087cc7814b90a8b0f80ede456, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Toufuku.Scenery.CustomerAnimatorBridge
-  animator: {fileID: 0}
-  turnSpeed: 540
-  minFacingSpeed: 0.3
-  speedJitter: 0.1
-  groupFacingRange: {x: 0.2, y: 0.7}
-  groupWaitingFacing: 0.85
-  groupFacingTempo: 0.25
-  rejoiceSeconds: 1.5
-  lookAroundAngle: 50
-  lookAroundTempo: 0.6
-  walkAnimMetersPerSecond: 1.2
-  walkAnimSpeedRange: {x: 0.7, y: 2.2}
-  arrivalLookSeconds: 1.2
-  arrivalLookAngle: 35
-  neighbourGlanceSeconds: 1
-  restlessFrom: 0.5
-  panicFrom: 0.75
-  restlessGlanceAngle: 12
-  panicGlanceAngle: 30
-  glanceTempo: {x: 0.4, y: 1.5}
-  panicAnimSpeed: 1.3
-  rescuedBobHeight: 0.03
-  blackLeanAngle: 9
-  blackSwayAngle: 3
-  stepLength: 0.7
 --- !u!114 &-6607551378589667629
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1369,10 +1332,10 @@ MonoBehaviour:
   logRoute: 1
   chouzuyaRandomX: 1.5
   chouzuyaRandomZ: 2
-  praySpotRandomX: 4
-  praySpotRandomZ: 2.5
-  groupPraySpotRandomX: 1
-  groupPraySpotRandomZ: 0.4
+  praySpotRandomX: 2
+  praySpotRandomZ: 1
+  groupPraySpotRandomX: 0
+  groupPraySpotRandomZ: 0
   avoidCenterX: 0.3
   avoidCenterZ: 10
   leftLaneX: -1
@@ -1385,6 +1348,22 @@ MonoBehaviour:
   lanternPassZ: 26.46
   lotteryAfterPrayPosition: {x: -8.69, y: 0, z: 25.5}
   dangerThreshold: 50
+--- !u!114 &6669957992239542946
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2761562772266223857}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4bc6e9aec4840b841957cff74311575f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Toufuku.Rescue.Mock.MockCustomerAnimationController
+  walker: {fileID: 1474204285622677019}
+  customerState: {fileID: 757158066065260421}
+  animator: {fileID: 8933161224943863857}
+  waitParameter: Wait
 --- !u!4 &3249586933590872651 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: cf1963f7621dd0a4bab609bddd0a4c73, type: 3}
@@ -1491,5 +1470,10 @@ SkinnedMeshRenderer:
 --- !u!137 &7204581262004006725 stripped
 SkinnedMeshRenderer:
   m_CorrespondingSourceObject: {fileID: 5289956154476927717, guid: cf1963f7621dd0a4bab609bddd0a4c73, type: 3}
+  m_PrefabInstance: {fileID: 3067623577975141792}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &8933161224943863857 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: cf1963f7621dd0a4bab609bddd0a4c73, type: 3}
   m_PrefabInstance: {fileID: 3067623577975141792}
   m_PrefabAsset: {fileID: 0}

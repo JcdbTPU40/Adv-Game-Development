@@ -171,6 +171,16 @@ namespace Toufuku.Rescue.Mock
         private bool _isAvoidingObstacle;
         private Vector3 _avoidanceTarget;
 
+        // PraySpotで待機しているか
+        public bool IsWaitingAtPraySpot =>
+            _routeActive &&
+            _routeState == RouteState.WaitingAtPraySpot;
+
+        // PraySpotからおみくじ売り場へ移動しているか
+        public bool IsMovingToLotteryAfterPray =>
+            _routeActive &&
+            _routeState == RouteState.ToLotteryAfterPray;
+
         private float GetLaneX()
         {
             return _laneSide < 0 ? leftLaneX + Random.Range(-1,1) : rightLaneX + Random.Range(-1, 1);
@@ -366,6 +376,9 @@ namespace Toufuku.Rescue.Mock
 
                 case RouteState.ToLotteryAfterPray:
                     MoveToTarget();
+
+                    // おみくじ売り場の方向を向く
+                    FaceTarget(_currentTarget);
 
                     if (ReachedTarget())
                     {
@@ -679,6 +692,8 @@ namespace Toufuku.Rescue.Mock
                 {
                     _useWaypoint = false;
                     _currentTarget = _finalTarget;
+
+                    // 次の目的地（おみくじ売り場）の方向を向く
                     FaceTarget(_currentTarget);
                 }
             }

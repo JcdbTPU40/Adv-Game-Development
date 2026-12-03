@@ -505,13 +505,13 @@ PrefabInstance:
       addedObject: {fileID: 8157026338169275183}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 60ba5cf80505ccd4fa7b918927a023f5, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 8457027385780242643}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 60ba5cf80505ccd4fa7b918927a023f5, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 6952149378194739946}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 60ba5cf80505ccd4fa7b918927a023f5, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2726310214897485720}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 60ba5cf80505ccd4fa7b918927a023f5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8134342831103498565}
   m_SourcePrefab: {fileID: 100100000, guid: 60ba5cf80505ccd4fa7b918927a023f5, type: 3}
 --- !u!4 &155120939380841338 stripped
 Transform:
@@ -538,7 +538,7 @@ Animator:
   m_GameObject: {fileID: 679138648678285760}
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: 60ba5cf80505ccd4fa7b918927a023f5, type: 3}
-  m_Controller: {fileID: 9100000, guid: 67dc304db51622f408d2a37afb60e516, type: 2}
+  m_Controller: {fileID: 9100000, guid: b3c5fc9627bde1849a5477fea2e9184a, type: 2}
   m_CullingMode: 1
   m_UpdateMode: 0
   m_ApplyRootMotion: 1
@@ -818,43 +818,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AimAssistTarget
   aimPoint: {fileID: 0}
---- !u!114 &8457027385780242643
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 679138648678285760}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 22de011087cc7814b90a8b0f80ede456, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Toufuku.Scenery.CustomerAnimatorBridge
-  animator: {fileID: 0}
-  turnSpeed: 540
-  minFacingSpeed: 0.3
-  speedJitter: 0.1
-  groupFacingRange: {x: 0.2, y: 0.7}
-  groupWaitingFacing: 0.85
-  groupFacingTempo: 0.25
-  rejoiceSeconds: 1.5
-  lookAroundAngle: 50
-  lookAroundTempo: 0.6
-  walkAnimMetersPerSecond: 1.2
-  walkAnimSpeedRange: {x: 0.7, y: 2.2}
-  arrivalLookSeconds: 1.2
-  arrivalLookAngle: 35
-  neighbourGlanceSeconds: 1
-  restlessFrom: 0.5
-  panicFrom: 0.75
-  restlessGlanceAngle: 12
-  panicGlanceAngle: 30
-  glanceTempo: {x: 0.4, y: 1.5}
-  panicAnimSpeed: 1.3
-  rescuedBobHeight: 0.03
-  blackLeanAngle: 9
-  blackSwayAngle: 3
-  stepLength: 0.7
 --- !u!114 &6952149378194739946
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -903,10 +866,10 @@ MonoBehaviour:
   logRoute: 1
   chouzuyaRandomX: 1.5
   chouzuyaRandomZ: 2
-  praySpotRandomX: 4
-  praySpotRandomZ: 2.5
-  groupPraySpotRandomX: 1
-  groupPraySpotRandomZ: 0.4
+  praySpotRandomX: 2
+  praySpotRandomZ: 1
+  groupPraySpotRandomX: 0
+  groupPraySpotRandomZ: 0
   avoidCenterX: 0.3
   avoidCenterZ: 10
   leftLaneX: -1
@@ -919,6 +882,22 @@ MonoBehaviour:
   lanternPassZ: 26.46
   lotteryAfterPrayPosition: {x: -8.69, y: 0, z: 25.5}
   dangerThreshold: 50
+--- !u!114 &8134342831103498565
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 679138648678285760}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4bc6e9aec4840b841957cff74311575f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Toufuku.Rescue.Mock.MockCustomerAnimationController
+  walker: {fileID: 2726310214897485720}
+  customerState: {fileID: 3445454052804844890}
+  animator: {fileID: 2401058574896208111}
+  waitParameter: Wait
 --- !u!137 &3172395265817093602 stripped
 SkinnedMeshRenderer:
   m_CorrespondingSourceObject: {fileID: -6220811944164533901, guid: 60ba5cf80505ccd4fa7b918927a023f5, type: 3}
