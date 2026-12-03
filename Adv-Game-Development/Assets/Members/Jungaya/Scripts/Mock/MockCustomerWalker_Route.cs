@@ -342,6 +342,9 @@ namespace Toufuku.Rescue.Mock
                 case RouteState.ToPraySpot:
                     MoveToTarget();
 
+                    // PraySpotへの移動先を向く
+                    FaceTarget(_currentTarget);
+
                     if (ReachedTarget())
                     {
                         FinishRoute();
@@ -571,6 +574,7 @@ namespace Toufuku.Rescue.Mock
             _useWaypoint = true;
             _currentTarget = _waypoint;
 
+            // PraySpotへ向かう
             FaceTarget(_currentTarget);
         }
 

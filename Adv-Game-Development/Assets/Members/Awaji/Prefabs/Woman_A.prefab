@@ -1095,8 +1095,8 @@ MonoBehaviour:
   fallbackDangerFullSeconds: 20
   fallbackRescueBaseScore: 100
   startActive: 0
-  rescuedExitSeconds: 3
-  blackExitSeconds: 6
+  rescuedExitSeconds: 11
+  blackExitSeconds: 11
   hitColliders:
   - {fileID: 7988842931420342336}
   onDangerChanged:
