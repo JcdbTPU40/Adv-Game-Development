@@ -377,14 +377,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5e1c75651a6a54649a726b8e4a624060, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Toufuku.Hud.ResultScreen
+  viewPrefab: {fileID: 0}
   font: {fileID: 12800000, guid: d06905215612c1b4fb21696472763115, type: 3}
-  sortingOrder: 60
   showLastResult: 1
   retrySceneName: GameScene_Awaji
-  titleColor: {r: 1, g: 1, b: 1, a: 1}
-  enColor: {r: 1, g: 1, b: 1, a: 1}
-  bestColor: {r: 1, g: 0.84, b: 0.3, a: 1}
-  newRecordColor: {r: 1, g: 0.95, b: 0.45, a: 1}
+  titleSceneName: Start
+  nextStageLabel: 
+  retryLabel: "\u3082\u3046\u4E00\u5EA6"
 --- !u!4 &627187718
 Transform:
   m_ObjectHideFlags: 0

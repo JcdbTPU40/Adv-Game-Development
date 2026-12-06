@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using Toufuku.Playtest;
 using UnityEngine.InputSystem.LowLevel;
+using TMPro;
 
 namespace Toufuku.Rescue.Mock
 {

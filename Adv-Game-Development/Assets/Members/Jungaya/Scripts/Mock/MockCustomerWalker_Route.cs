@@ -457,8 +457,6 @@ namespace Toufuku.Rescue.Mock
             }
 
             // 通常客は50%で手水舎へ
-            // 通常客は50%で手水舎へ
-            // 通常客は50%で手水舎へ
             if (Random.value < 0.5f)
             {
                 _routeState = RouteState.WaitingBeforeChouzuya;
@@ -504,6 +502,7 @@ namespace Toufuku.Rescue.Mock
             _routeState = RouteState.ToLotteryAfterPray;
 
             _finalTarget = lotteryAfterPrayPosition;
+            _finalTarget.z += Random.Range(-1f, 4f);
             _finalTarget.y = transform.position.y;
 
             // 灯篭の間を経由する

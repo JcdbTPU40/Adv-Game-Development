@@ -133,6 +133,7 @@ GameObject:
   - component: {fileID: 4232933}
   - component: {fileID: 4232932}
   - component: {fileID: 4232938}
+  - component: {fileID: 4232939}
   m_Layer: 0
   m_Name: CountDownManager
   m_TagString: Untagged
@@ -147,7 +148,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4232931}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 365203e84ee643f7a2ae7c6339ae7b15, type: 3}
   m_Name: 
@@ -155,7 +156,7 @@ MonoBehaviour:
   japaneseFont: {fileID: 12800000, guid: 6e8c791297b66884a8df1d1024990402, type: 3}
   sdfFont: {fileID: 11400000, guid: 8642ae62389e65f4e9704ae38d8ac9c8, type: 2}
   fontSize: 600
-  textColor: {r: 0.9811321, g: 0.92043674, b: 0.021597084, a: 0.68}
+  textColor: {r: 0.9811321, g: 0.92043674, b: 0.021597084, a: 0.5372549}
   opacity: 0.5
   countdownStartSeconds: 3
   startCountdownStepDuration: 1
@@ -203,8 +204,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TimeUpImageDisplay
   leftPanelSprite: {fileID: 1321839265, guid: f51540ddc9cfc224b8aa3a0b3eb5f478, type: 3}
   rightPanelSprite: {fileID: 644957669, guid: f51540ddc9cfc224b8aa3a0b3eb5f478, type: 3}
-  openSe: {fileID: 0}
-  closeSe: {fileID: 0}
+  openSe: {fileID: 8300000, guid: eb2f1f9f4e232684582a5c00c3395953, type: 3}
+  closeSe: {fileID: 8300000, guid: 3facdd23eb905be4ba79012527276dc9, type: 3}
   seVolume: 1
   slideDuration: 0.65
   slideCurve:
@@ -255,8 +256,8 @@ MonoBehaviour:
   closedHoldDuration: 0.5
   resultScoreStartDelay: 0.25
   resultScoreCountDuration: 2
-  resultLowRankRevealSe: {fileID: 0}
-  resultRankRevealSe: {fileID: 0}
+  resultLowRankRevealSe: {fileID: 8300000, guid: 47a906bf89e267e4c87ae57fcdff72c2, type: 3}
+  resultRankRevealSe: {fileID: 8300000, guid: fb8c4432b4fdcd84db2ff105af0f6e73, type: 3}
   resultRankRevealDelay: 2.36
   resultLowRankRevealVolume: 5
   resultRankRevealVolume: 2.5
@@ -272,7 +273,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f239ccc8faaebb6408fa50b4e11ea7c7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameSession
-  secondsPerMonth: 45
+  secondsPerMonth: 30
   totalMonths: 3
   autoStart: 0
   resolveGraceSeconds: 0.5
@@ -333,6 +334,22 @@ MonoBehaviour:
   rankTextColor: {r: 1, g: 1, b: 1, a: 1}
   rankTopLeftOffset: {x: 36, y: -36}
   rankTextAreaSize: {x: 700, y: 120}
+--- !u!114 &4232939
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4232931}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1df5d9f14f3431a9f1a0f950ce1c5f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CountdownSlideInUI
+  targetCanvasName: ScoreBoardHudCanvas
+  slideDirection: {x: -1, y: 0}
+  slideDistance: 1000
+  slideDuration: 0.8
 --- !u!1 &9665414
 GameObject:
   m_ObjectHideFlags: 0
@@ -3083,7 +3100,7 @@ MonoBehaviour:
   blackCustomerColor: {r: 0.04, g: 0.04, b: 0.06, a: 1}
   bodyColor: {r: 0.72, g: 0.7, b: 0.66, a: 1}
   rank: 3
-  rankCapacity: 0700000008000000090000000a000000
+  rankCapacity: 0a0000000c0000000e00000012000000
   festivalMode: 1
   festivalBonus: 5
   overrideTargetCount: -1
@@ -3167,7 +3184,7 @@ MonoBehaviour:
   useTimetable: 1
   timetable:
     baseCap: 10
-    maxTotalCap: 15
+    maxTotalCap: 18
     waveRampSeconds: 5
     waveNormalBonus: 15
     smallWave:
@@ -3222,7 +3239,7 @@ MonoBehaviour:
   exitPoints:
   - {x: -9, y: 1, z: 37}
   - {x: 9, y: 1, z: 37}
-  groupChance: 0.203
+  groupChance: 0.325
   groupSpacing: 0.65
   rescuedDisplaySeconds: 1.5
   walkPauseChance: 0
@@ -4477,7 +4494,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ConecteController
   deviceID: OONUSA_READY
   isDesignation: 1
-  COMNo: COM16
+  COMNo: COM3
 --- !u!4 &1624669430
 Transform:
   m_ObjectHideFlags: 0
