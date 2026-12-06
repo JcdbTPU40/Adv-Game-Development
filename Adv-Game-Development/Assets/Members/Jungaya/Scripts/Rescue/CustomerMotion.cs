@@ -178,6 +178,15 @@ namespace Toufuku.Rescue
             _exitFrom = transform.position;
             _exitTo = _exitPoints[index];
             _exitTo.y = _exitFrom.y;
+
+            // 出口の方向を向かせる
+            Vector3 direction = _exitTo - _exitFrom;
+            direction.y = 0f;
+
+            if (direction.sqrMagnitude > 0.001f)
+            {
+                transform.rotation = Quaternion.LookRotation(direction);
+            }
             _exitDuration = Mathf.Max(0.0001f, seconds);
             _exitElapsed = 0f;
 

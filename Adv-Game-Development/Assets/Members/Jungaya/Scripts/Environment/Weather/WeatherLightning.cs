@@ -80,11 +80,12 @@ namespace Toufuku.Scenery
         [Header("雷鳴")]
         [Tooltip("空なら実行中に作る。")]
         [SerializeField] AudioClip thunderClip;
-        [SerializeField, Range(0f, 1f)] float thunderVolume = 0.9f;
+        [Tooltip("遠い雷の大きさ。1 がそのままの音量。1 より大きくすると、同じ音を重ねて鳴らして大きくする（2 でおよそ2倍）。")]
+        [SerializeField, Range(0f, 4f)] float thunderVolume = 2f;
         [Tooltip("客のいる所へ落ちたときの音（近い雷）。空なら thunderClip を鳴らす。")]
         [SerializeField] AudioClip strikeClip;
         [Tooltip("近い雷の大きさ。1 がそのままの音量。1 より大きくすると、同じ音を重ねて鳴らして大きくする（2 でおよそ2倍）。")]
-        [SerializeField, Range(0f, 4f)] float strikeVolume = 2.5f;
+        [SerializeField, Range(0f, 4f)] float strikeVolume = 3f;
         [Tooltip("光ってから鳴るまでの秒数（遠い雷ほど遅い）。近くに落ちたときは、すぐ鳴る。")]
         [SerializeField] Vector2 thunderDelay = new Vector2(0.5f, 2.2f);
 
@@ -443,21 +444,31 @@ namespace Toufuku.Scenery
             _source.pitch = UnityEngine.Random.Range(0.85f, 1.1f);
             if (near && strikeClip != null)
             {
-                // AudioSource の音量は 1 までなので、それより大きくしたいぶんは同じ音を重ねて鳴らす
-                float remaining = strikeVolume;
-                while (remaining > 0.001f)
-                {
-                    _source.PlayOneShot(strikeClip, Mathf.Min(1f, remaining));
-                    remaining -= 1f;
-                }
+                PlayLayered(strikeClip, strikeVolume);
             }
             else
             {
-                _source.PlayOneShot(thunderClip, thunderVolume * Mathf.Clamp01(gain));
+                // 弱い光のときも、聞こえなくなるほどは小さくしない（いちばん弱くて半分）
+                PlayLayered(thunderClip, thunderVolume * Mathf.Lerp(0.5f, 1f, Mathf.Clamp01(gain)));
             }
         }
 
-        // 雷鳴: はじめに短い「バリッ」、そのあと低い「ゴロゴロ」がうねりながら消える
+        // AudioSource の音量は 1 までなので、それより大きくしたいぶんは同じ音を重ねて鳴らす
+        void PlayLayered(AudioClip clip, float volume)
+        {
+            float remaining = volume;
+            while (remaining > 0.001f)
+            {
+                _source.PlayOneShot(clip, Mathf.Min(1f, remaining));
+                remaining -= 1f;
+            }
+        }
+
+        /*
+            雷鳴: はじめに短い「バリッ」、そのあと低い「ゴロゴロ」がうねりながら消える
+            低い音（130Hz より下）だけだと、ノート PC や展示の小さいスピーカーではほとんど聞こえないので、
+            中くらいの高さ（〜800Hz）の「ゴロゴロ」も重ねる
+        */
         static AudioClip ThunderClip()
         {
             const int sampleRate = 44100;
@@ -465,7 +476,7 @@ namespace Toufuku.Scenery
             int n = Mathf.CeilToInt(seconds * sampleRate);
             var data = new float[n];
             var rng = new System.Random(23);
-            float lp1 = 0f, lp2 = 0f, crackLp = 0f;
+            float lp1 = 0f, lp2 = 0f, crackLp = 0f, midLp = 0f;
 
             for (int i = 0; i < n; i++)
             {
@@ -477,11 +488,16 @@ namespace Toufuku.Scenery
                 float roll = 0.55f + 0.45f * Mathf.Sin(t * 2.6f * Mathf.PI * 2f) * Mathf.Sin(t * 0.9f * Mathf.PI * 2f);
                 float rumble = lp2 * 16f * roll * Mathf.Exp(-t * 0.95f) * Mathf.Clamp01(t / 0.04f);
 
+                // 中くらいの高さ: 低い音より早く消える（遠くの雷は、高い音から先に消える）
+                midLp += (noise - midLp) * 0.11f;
+                float mid = (midLp - lp1) * 1.6f * roll * Mathf.Exp(-t * 1.5f) * Mathf.Clamp01(t / 0.02f);
+
                 crackLp += (noise - crackLp) * 0.25f;
-                float crack = crackLp * 0.5f * Mathf.Exp(-t * 14f);
+                float crack = crackLp * 0.8f * Mathf.Exp(-t * 10f);
 
                 float fadeOut = Mathf.Clamp01((seconds - t) / 0.4f);
-                data[i] = Mathf.Clamp((rumble + crack) * fadeOut, -1f, 1f);
+                // 大きい所は、角を丸めておさえる（ぶつ切りにすると、音が割れる）
+                data[i] = (float)Math.Tanh((rumble + mid + crack) * fadeOut);
             }
 
             var clip = AudioClip.Create("Ambience_Thunder_Generated", n, 1, sampleRate, false);

@@ -21,8 +21,8 @@ MonoBehaviour:
       sceneName: GameScene
     dayStartOffset01: 0
     timetable:
-      baseCap: 5
-      maxTotalCap: 8
+      baseCap: 10
+      maxTotalCap: 18
       waveRampSeconds: 5
       waveNormalBonus: 15
       smallWave:
@@ -75,8 +75,8 @@ MonoBehaviour:
       sceneName: GameScene
     dayStartOffset01: 0.05
     timetable:
-      baseCap: 7
-      maxTotalCap: 11
+      baseCap: 10
+      maxTotalCap: 18
       waveRampSeconds: 5
       waveNormalBonus: 15
       smallWave:
@@ -129,8 +129,8 @@ MonoBehaviour:
       sceneName: GameScene
     dayStartOffset01: 0.25
     timetable:
-      baseCap: 9
-      maxTotalCap: 13
+      baseCap: 10
+      maxTotalCap: 18
       waveRampSeconds: 5
       waveNormalBonus: 15
       smallWave:
@@ -184,7 +184,7 @@ MonoBehaviour:
     dayStartOffset01: 0
     timetable:
       baseCap: 10
-      maxTotalCap: 15
+      maxTotalCap: 18
       waveRampSeconds: 5
       waveNormalBonus: 15
       smallWave:
