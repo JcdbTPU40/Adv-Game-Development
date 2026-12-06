@@ -131,8 +131,6 @@ GameObject:
   - component: {fileID: 4232936}
   - component: {fileID: 4232934}
   - component: {fileID: 4232933}
-  - component: {fileID: 4232932}
-  - component: {fileID: 4232938}
   - component: {fileID: 4232939}
   m_Layer: 0
   m_Name: CountDownManager
@@ -141,31 +139,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &4232932
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4232931}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 365203e84ee643f7a2ae7c6339ae7b15, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SessionEndCountdownTMP
-  showCountdown: 1
-  japaneseFont: {fileID: 12800000, guid: 6e8c791297b66884a8df1d1024990402, type: 3}
-  sdfFont: {fileID: 11400000, guid: 8642ae62389e65f4e9704ae38d8ac9c8, type: 2}
-  fontSize: 600
-  textColor: {r: 0.9811321, g: 0.92043674, b: 0.021597084, a: 0.5372549}
-  opacity: 0.5
-  countdownStartSeconds: 3
-  startCountdownStepDuration: 1
-  startMessageDuration: 0.5
-  startOpacity: 1
-  anchoredPosition: {x: 0, y: 0}
-  textAreaSize: {x: 700, y: 400}
-  sortingOrder: 70
 --- !u!114 &4232933
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -310,31 +283,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &4232938
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4232931}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9174e9f6e5a64c698fc11d929ddc081a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CurrentScoreTMPHud
-  japaneseFont: {fileID: 12800000, guid: 6e8c791297b66884a8df1d1024990402, type: 3}
-  sdfFont: {fileID: 0}
-  fontSize: 48
-  textColor: {r: 1, g: 1, b: 1, a: 1}
-  labelPrefix: "\u7E01"
-  topRightOffset: {x: -36, y: -36}
-  textAreaSize: {x: 600, y: 100}
-  sortingOrder: 50
-  showRankLetter: 1
-  rankFontSize: 64
-  rankTextColor: {r: 1, g: 1, b: 1, a: 1}
-  rankTopLeftOffset: {x: 36, y: -36}
-  rankTextAreaSize: {x: 700, y: 120}
 --- !u!114 &4232939
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1474,7 +1422,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Toufuku.Tutorial.MikoGuideView
   director: {fileID: 863532951}
-  startCountdown: {fileID: 4232932}
+  startCountdown: {fileID: 0}
   mikoSprite: {fileID: 21300000, guid: 5c15136faabea0545a2b3560300c2504, type: 3}
   font: {fileID: 12800000, guid: e01f40ba2c40bd04ab215e3dc021e184, type: 3}
   sortingOrder: 65
@@ -4162,6 +4110,63 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1167700630}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1366294549
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1366294551}
+  - component: {fileID: 1366294550}
+  m_Layer: 0
+  m_Name: StartCountdown
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1366294550
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1366294549}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 365203e84ee643f7a2ae7c6339ae7b15, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SessionEndCountdownTMP
+  showCountdown: 1
+  japaneseFont: {fileID: 12800000, guid: 6e8c791297b66884a8df1d1024990402, type: 3}
+  sdfFont: {fileID: 11400000, guid: 8642ae62389e65f4e9704ae38d8ac9c8, type: 2}
+  fontSize: 600
+  textColor: {r: 0.9811321, g: 0.92043674, b: 0.021597084, a: 0.68}
+  opacity: 0.5
+  countdownStartSeconds: 3
+  startCountdownStepDuration: 1
+  startMessageDuration: 0.5
+  startOpacity: 0.5
+  anchoredPosition: {x: 0, y: 0}
+  textAreaSize: {x: 700, y: 400}
+  sortingOrder: 70
+--- !u!4 &1366294551
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1366294549}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!108 &1523685419 stripped
@@ -7980,4 +7985,5 @@ SceneRoots:
   - {fileID: 863532952}
   - {fileID: 1275962935}
   - {fileID: 1749970099}
+  - {fileID: 1366294551}
   - {fileID: 670679227}
