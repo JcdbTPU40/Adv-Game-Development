@@ -2458,7 +2458,7 @@ MonoBehaviour:
   font: {fileID: 12800000, guid: 6e8c791297b66884a8df1d1024990402, type: 3}
   rankSdfFont: {fileID: 11400000, guid: 40f29083ad456a2449f82dab1a20399d, type: 2}
   enFontRatio: 0.11
-  rankFontRatio: 0.12
+  rankFontRatio: 0.16
   bestFontRatio: 0.105
   labelFontRatio: 0.04
   marginRatio: 0.02
@@ -2469,7 +2469,7 @@ MonoBehaviour:
   washiNewBestColor: {r: 0.66, g: 0.18, b: 0.16, a: 1}
   plaqueLabelColor: {r: 0.25, g: 0.14, b: 0.01, a: 1}
   plaqueGaugeBackColor: {r: 0.39, g: 0.22, b: 0.02, a: 0.45}
-  plaqueGaugeColor: {r: 0.94, g: 0.62, b: 0.15, a: 1}
+  plaqueGaugeColor: {r: 1, g: 0.85, b: 0, a: 1}
 --- !u!4 &1072269765
 Transform:
   m_ObjectHideFlags: 0
