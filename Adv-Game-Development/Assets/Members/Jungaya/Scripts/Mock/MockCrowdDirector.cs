@@ -1402,11 +1402,16 @@ namespace Toufuku.Rescue.Mock
             客の種類をくじで決める。欲張り客2人・ボス客1人の同時の上限に届いた種類は外す（企画書 v8 10章）
             #57: 時間割を使うときは、そのときの月・解禁・負荷ウェーブで決まったわりあいを使う
         */
+        //private CustomerKind PickKind(DeterministicRandom rng)
+        //{
+        //    CustomerKindWeights weights = useTimetable ? timetable.WeightsAt(TimetableSeconds) : kindWeights;
+        //    return CustomerKindPicker.Pick(weights, PlaytestRandom.Value(rng),
+        //        CountLiveKind(CustomerKind.Greedy), CountLiveKind(CustomerKind.Boss));
+        //}
+
         private CustomerKind PickKind(DeterministicRandom rng)
         {
-            CustomerKindWeights weights = useTimetable ? timetable.WeightsAt(TimetableSeconds) : kindWeights;
-            return CustomerKindPicker.Pick(weights, PlaytestRandom.Value(rng),
-                CountLiveKind(CustomerKind.Greedy), CountLiveKind(CustomerKind.Boss));
+            return CustomerKind.Normal;
         }
 
         // 最初の危険度Dを客ごとにばらけさせる（残りの量のちがいが見てわかるようにするため）
