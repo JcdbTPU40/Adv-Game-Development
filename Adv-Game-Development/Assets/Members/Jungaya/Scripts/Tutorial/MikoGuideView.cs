@@ -54,19 +54,19 @@ namespace Toufuku.Tutorial
         [SerializeField, Min(0f)] float countdownLeadSeconds = 3f;
 
         [Header("せりふ")]
-        [SerializeField] string greetingLine = "ようこそ、投福神社へ！\n参拝のみなさんに福を届けましょう";
-        [SerializeField] string deliverLine = "光っている人に照準を合わせて\n大幣を振ってね";
-        [SerializeField] string chooseLine = "願いの色と同じお守りのボタンを\n選んでから振ってね";
-        [SerializeField] string discernLine = "足もとに金色の二重の輪がある人は\n急いでいるよ。先に助けてあげて！";
-        [SerializeField] string freePracticeLine = "その調子！\n本番まで自由に練習してね";
-        [SerializeField] string countdownLine = "では本番です。がんばって！";
-        [SerializeField] string praiseLine = "その調子！";
-        [SerializeField] string priorityPraiseLine = "よくできました！";
-        [SerializeField] string wrongColorLine = "色が違うよ\n願いの色をよく見てね";
-        [SerializeField] string swingHintLine = "大幣を大きく振ってみて！";
+        [SerializeField] string greetingLine = "ようこそ、投福神社へ。\n参拝客の悩みを浄化するのを\n手伝ってもらえるかな？ ";
+        [SerializeField] string deliverLine = "参拝客に照準が合っているのが見える？\n大幣(おおぬさ)を振ると悩みが浄化されるの";
+        [SerializeField] string chooseLine = "今度は参拝客の色と同じ色のお守りをボタンで\n選んでから振ってみて";
+        [SerializeField] string discernLine = "足元のオレンジの円が赤色になった人はもうすぐ帰っちゃうから\n早く浄化してあげてね";
+        [SerializeField] string freePracticeLine = "その調子でよろしく";
+        [SerializeField] string countdownLine = "それじゃあ、本番。\nがんばってね。";
+        [SerializeField] string praiseLine = "いいね、その調子";
+        [SerializeField] string priorityPraiseLine = "うんうん、よくできているよ";
+        [SerializeField] string wrongColorLine = "抱えている悩みが違うみたいね。\n参拝客をよく見てみましょう ";
+        [SerializeField] string swingHintLine = "大幣(おおぬさ)をもう少し、大きく振ってみて";
         [SerializeField] string aimHintLine = "照準を光っている人に合わせてね";
-        [SerializeField] string colorHintLine = "願いの色と同じボタンを押してね";
-        [SerializeField] string priorityHintLine = "金色の二重の輪の人を先に助けてね";
+        [SerializeField] string colorHintLine = "参拝客の悩みと同じ色のボタンを押して\nお守りを選んでね ";
+        [SerializeField] string priorityHintLine = "円が赤くなった人を先に浄化してあげるのを\n忘れずにね";
 
         GameSession _session;
         StagedLearningPlan _plan;

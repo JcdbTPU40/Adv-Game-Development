@@ -68,7 +68,7 @@ namespace Toufuku.Rescue
 
             [Header("地面との重なり")]
             [Tooltip("地面へのめり込みを避けるための持ち上げ（m）。")]
-            [Min(0f)] public float groundOffset = 0.02f;
+            [Min(0f)] public float groundOffset = 5f;
             [Tooltip("円の分割数。多いほど滑らかで重い。")]
             [Range(12, 128)] public int segments = 48;
         }
@@ -130,7 +130,7 @@ namespace Toufuku.Rescue
             if (_state == null || _root == null) return;
 
             // 足元に置きなおす（客が歩いても、円は地面に水平なままついていく）
-            _root.position = FeetPosition();
+            _root.position = FeetPosition() + Vector3.up * 0.2f;
             _root.rotation = Quaternion.identity;
 
             bool rescueTarget = _state.IsRescueTarget;

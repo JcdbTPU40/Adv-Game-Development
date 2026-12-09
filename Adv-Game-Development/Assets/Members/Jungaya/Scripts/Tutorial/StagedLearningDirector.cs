@@ -6,6 +6,7 @@ using Toufuku.Aim;
 using Toufuku.GameInput;
 using Toufuku.Playtest;
 using Toufuku.Rescue;
+using Toufuku.Rescue.Mock;
 
 namespace Toufuku.Tutorial
 {
@@ -268,6 +269,7 @@ namespace Toufuku.Tutorial
 
             _running = true;
             SetPractice(true);
+            MockCustomerWalker_Route.GlobalRoutePaused = true;
             if (_source != null) _source.AutoSpawnSuspended = true;
             if (cueView != null) cueView.SetButtonRowVisible(true);
 
@@ -283,8 +285,9 @@ namespace Toufuku.Tutorial
             _pendingGhost = LearningGhost.None;
             _plan.Stop();
             SetPractice(false);
+            MockCustomerWalker_Route.GlobalRoutePaused = false;
             if (_source != null) _source.AutoSpawnSuspended = false;
-            ReleaseCustomers();
+            KeepCustomersAfterLearning();
             if (cueView != null)
             {
                 cueView.StopGhost();
@@ -297,6 +300,7 @@ namespace Toufuku.Tutorial
             if (!_running) return;
             _plan.Advance(learningSeconds);
             TryPlayPendingGhost();
+
         }
 
         // 0:30.000（自由練習を切り上げたらその時刻）: 学習の値を捨てて、競技を 0 から始める（8章「学習中の値を破棄し、縁=0、評価=0、C=0、G=0、現在／最高ランク=C」）
@@ -306,11 +310,13 @@ namespace Toufuku.Tutorial
             if (_session != null && !_session.HasCompetitionStarted) _session.StartCompetitionEarly(t);
 
             SetPractice(false);
+            // チュートリアル終了。お客さんの移動を再開
+            MockCustomerWalker_Route.GlobalRoutePaused = false;
             if (ScoreManager.Instance != null) ScoreManager.Instance.ResetAll();   // 縁・福の連なり C・救済数。onReset でご加護もやめる
             if (ShrineRating.Instance != null) ShrineRating.Instance.ResetAll();   // 評価・現在/最高ランク・ランクC停滞タイマー
             PlaytestLog.T1CounterReset(t);
 
-            ReleaseCustomers();
+            KeepCustomersAfterLearning();
             if (_source != null) _source.AutoSpawnSuspended = false;
             // ボタンの列は消さない（競技中の「今選んでいる色」の表示を兼ねる）。脈動は ReleaseCustomers で止まっている
 
@@ -404,7 +410,14 @@ namespace Toufuku.Tutorial
                 BaseRotation = go.transform.rotation,
                 BaseScale = go.transform.localScale
             };
-            if (c.State != null) c.State.LockDanger(priority ? settings.priorityDanger : 0f);
+            if (c.State != null)
+            {
+                // チュートリアル客は配置された時点でActiveにする
+                c.State.Arrive();
+
+                // 二重円の客は危険度を固定する
+                c.State.LockDanger(priority ? settings.priorityDanger : 0f);
+            }
             _customers.Add(c);
 
             Log($"学習の客を置きました: {color}（帯 {band}{(priority ? $"・D={settings.priorityDanger:0} 固定の二重円" : "")}）ID={CustomerSpawnId.Of(go)}");
@@ -470,6 +483,30 @@ namespace Toufuku.Tutorial
                 if (_source != null) _source.SetLearningPulse(c.Go, 0f);
                 if (c.State != null && !c.State.IsFinished) c.State.UnlockDanger(0f);
             }
+            _customers.Clear();
+            ClearPulses();
+        }
+
+        // チュートリアル終了後も客をその場に残す
+        void KeepCustomersAfterLearning()
+        {
+            foreach (LearningCustomer c in _customers)
+            {
+                RestoreReaction(c);
+
+                if (c.Go == null) continue;
+
+                if (_source != null)
+                    _source.SetLearningPulse(c.Go, 0f);
+
+                MockCustomerWalker_Route walker = c.Go.GetComponent<MockCustomerWalker_Route>();
+
+                if (walker != null)
+                    walker.PauseRoute();
+                // 危険度の固定は解除しない
+                // これにより、チュートリアル終了後も客が退場しない
+            }
+
             _customers.Clear();
             ClearPulses();
         }

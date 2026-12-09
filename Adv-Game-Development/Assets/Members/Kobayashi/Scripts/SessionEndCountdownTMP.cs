@@ -9,6 +9,8 @@ using UnityEngine.UI;
 public class SessionEndCountdownTMP : MonoBehaviour
 {
     [Header("表示内容")]
+    [Tooltip("チェックを外すと開始前・終了前のカウントダウン文字を一時的に隠します。カウントダウンの時間進行は続きます。")]
+    [SerializeField] private bool showCountdown = true;
     [SerializeField] private Font japaneseFont;
     [SerializeField] private TMP_FontAsset sdfFont;
     [SerializeField, Min(1f)] private float fontSize = 220f;
@@ -43,8 +45,17 @@ public class SessionEndCountdownTMP : MonoBehaviour
             TrySubscribe();
         }
 
+        if (!showCountdown)
+        {
+            if (countdownText != null)
+                countdownText.enabled = false;
+            return;
+        }
+
         if (isStartingCountdown)
         {
+            if (countdownText != null)
+                countdownText.enabled = true;
             return;
         }
 
@@ -95,7 +106,7 @@ public class SessionEndCountdownTMP : MonoBehaviour
         Color startColor = previousColor;
         startColor.a = startOpacity;
         countdownText.color = startColor;
-        countdownText.enabled = true;
+        countdownText.enabled = showCountdown;
 
         string[] sequence = { "参", "弐", "壱" };
         for (int i = 0; i < sequence.Length; i++)

@@ -562,6 +562,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Toufuku.Rescue.GroundRingDirector
   style:
     dangerRadiusScale: 1
+    dangerMinRadiusRatio: 0.5
     priorityInnerRadiusScale: 1.1
     priorityOuterRadiusScale: 1.45
     fallbackRadius: 0.9
@@ -967,6 +968,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 365203e84ee643f7a2ae7c6339ae7b15, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SessionEndCountdownTMP
+  showCountdown: 0
   japaneseFont: {fileID: 12800000, guid: 6e8c791297b66884a8df1d1024990402, type: 3}
   sdfFont: {fileID: 11400000, guid: 8642ae62389e65f4e9704ae38d8ac9c8, type: 2}
   fontSize: 600
@@ -1911,6 +1913,10 @@ MonoBehaviour:
   walkPauseChance: 0
   walkPauseAtRange: {x: 0.3, y: 0.6}
   walkPauseSecondsRange: {x: 0.8, y: 1.6}
+  respawnJitter: 0.3
+  walkCurveMax: 0.8
+  movingTurnPause: 0.5
+  exitFarewellSeconds: 0.8
   startDangerRange: {x: 0, y: 0}
   blackCustomerCount: 0
   freezeDanger: 0
@@ -2452,7 +2458,7 @@ MonoBehaviour:
   font: {fileID: 12800000, guid: 6e8c791297b66884a8df1d1024990402, type: 3}
   rankSdfFont: {fileID: 11400000, guid: 40f29083ad456a2449f82dab1a20399d, type: 2}
   enFontRatio: 0.11
-  rankFontRatio: 0.12
+  rankFontRatio: 0.16
   bestFontRatio: 0.105
   labelFontRatio: 0.04
   marginRatio: 0.02
@@ -2463,7 +2469,7 @@ MonoBehaviour:
   washiNewBestColor: {r: 0.66, g: 0.18, b: 0.16, a: 1}
   plaqueLabelColor: {r: 0.25, g: 0.14, b: 0.01, a: 1}
   plaqueGaugeBackColor: {r: 0.39, g: 0.22, b: 0.02, a: 0.45}
-  plaqueGaugeColor: {r: 0.94, g: 0.62, b: 0.15, a: 1}
+  plaqueGaugeColor: {r: 1, g: 0.85, b: 0, a: 1}
 --- !u!4 &1072269765
 Transform:
   m_ObjectHideFlags: 0
@@ -3894,6 +3900,8 @@ MonoBehaviour:
   showLastResult: 0
   retrySceneName: GameScene
   titleSceneName: Start
+  nextStageLabel: "\u6B21\u306E\u30B9\u30C6\u30FC\u30B8\u3078"
+  retryLabel: "\u3082\u3046\u4E00\u5EA6"
 --- !u!114 &2026110402
 MonoBehaviour:
   m_ObjectHideFlags: 0

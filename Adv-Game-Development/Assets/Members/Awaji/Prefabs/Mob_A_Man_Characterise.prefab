@@ -134,6 +134,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 845c8e9b12f6e9540947202219ee68b5, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7222100246806089359}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 845c8e9b12f6e9540947202219ee68b5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: -7105152371450885509}
   m_SourcePrefab: {fileID: 100100000, guid: 845c8e9b12f6e9540947202219ee68b5, type: 3}
 --- !u!137 &11159017325432542 stripped
 SkinnedMeshRenderer:
@@ -436,6 +439,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ec0ef0706e3ccad4ab98bcae407f86da, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Toufuku.Rescue.Mock.MockCustomerWalker
+  routeSpeed: 1.5
+  waitMinSeconds: 2
+  waitMaxSeconds: 4
 --- !u!114 &6738791525607365268
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -454,6 +460,7 @@ MonoBehaviour:
   referenceDistance: 12
   widthClamp: {x: 0.02, y: 0.6}
   outlineMaterial: {fileID: 2100000, guid: 20e0f2ede8d40a84a90c7ff2a25fb85c, type: 2}
+  useModelMaterials: 0
   emissionIntensity: 3
   bodyRenderer: {fileID: 0}
   outlineRenderer: {fileID: 0}
@@ -539,6 +546,37 @@ MonoBehaviour:
   rejoiceSeconds: 1.5
   lookAroundAngle: 50
   lookAroundTempo: 0.6
+  walkAnimMetersPerSecond: 1.2
+  walkAnimSpeedRange: {x: 0.7, y: 2.2}
+  arrivalLookSeconds: 1.2
+  arrivalLookAngle: 35
+  neighbourGlanceSeconds: 1
+  restlessFrom: 0.5
+  panicFrom: 0.75
+  restlessGlanceAngle: 12
+  panicGlanceAngle: 30
+  glanceTempo: {x: 0.4, y: 1.5}
+  panicAnimSpeed: 1.3
+  rescuedBobHeight: 0.03
+  blackLeanAngle: 9
+  blackSwayAngle: 3
+  stepLength: 0.7
+--- !u!114 &-7105152371450885509
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8538731767159513570}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab5ce5b8196f1744d89e72198353fd0c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Toufuku.Rescue.Mock.MockCustomerWalker_Route
+  routeSpeed: 1.5
+  waitMinSeconds: 2
+  waitMaxSeconds: 4
+  logRoute: 0
 --- !u!137 &8622917628652691200 stripped
 SkinnedMeshRenderer:
   m_CorrespondingSourceObject: {fileID: 942382040633033651, guid: 845c8e9b12f6e9540947202219ee68b5, type: 3}
