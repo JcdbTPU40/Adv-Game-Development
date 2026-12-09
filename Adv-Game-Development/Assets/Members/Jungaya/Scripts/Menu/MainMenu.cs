@@ -149,6 +149,18 @@ namespace Toufuku.Menu
 
         const float FadeSeconds = 0.55f;
         const float FlashSeconds = 0.8f;
+        // 横にならぶ画面（MenuPage の slide）を、すべって切りかえる時間（秒）と、止まりぎわに行きすぎる強さ
+        const float SlideSeconds = 0.5f;
+        const float SlideOvershoot = 0.9f;
+        // 奥ゆきのちがう画面（MenuPage の depth）へ、鳥居をくぐって進む／手前へもどる時間（秒）
+        const float AdvanceSeconds = 1.0f;
+        const float RetreatSeconds = 0.6f;
+        // 進むとき、全体のこのわりあいの所で鳥居をくぐる（光って、画面が入れかわる）
+        const float AdvanceSwitch = 0.5f;
+        // くぐる瞬間の背景の寄りと、鳥居の口が画面のまんなかに来るずらし（ピクセル）
+        const float ToriiZoom = 3.2f;
+        const float ToriiOffsetY = 80f;
+        const float AdvanceFlashAlpha = 0.85f;
         const float MinPhaseSeconds = 0.45f;
         const float ToastSeconds = 2.5f;
         // BGM が鳴りはじめてから bgmVolume になるまで／ステージへ行くときに消えるまで（秒）
@@ -176,6 +188,16 @@ namespace Toufuku.Menu
         // 光ってから画面を変える
         float _flashStart = -1f;
         Action _flashPeak;
+
+        // 横にすべって切りかえている最中の画面（_slideStart が負なら、すべっていない）
+        float _slideStart = -1f;
+        MenuPageId _slideFrom, _slideTo;
+        float _slideDirection;
+
+        // 鳥居へ進む／手前へもどる切りかえの最中の画面（_depthStart が負なら、していない）
+        float _depthStart = -1f;
+        MenuPageId _depthFrom, _depthTo;
+        bool _depthForward;
 
         // 大幣で選ぶ: 今の項目にいるときのヨー角（ここから tiltStepDegrees 傾けたらとなりへ）
         float _tiltAnchor;
@@ -450,7 +472,8 @@ namespace Toufuku.Menu
         {
             if (_flashStart < 0f)
             {
-                if (flash != null) flash.enabled = false;
+                // 鳥居をくぐる光は UpdateDepth が出しているので、そのあいだは消さない
+                if (flash != null && _depthStart < 0f) flash.enabled = false;
                 return;
             }
             float t = (_time - _flashStart) / FlashSeconds;
@@ -472,13 +495,167 @@ namespace Toufuku.Menu
 
         void UpdateFades(float dt)
         {
+            bool sliding = _slideStart >= 0f;
+            bool moving = _depthStart >= 0f;
             foreach (KeyValuePair<MenuPageId, MenuPage> pair in _pages)
             {
                 bool on = pair.Key == _page;
                 CanvasGroup g = pair.Value.Group;
+                // 鳥居へ進んでいる2画面は、UpdateDepth が見え方を決める
+                if (moving && (pair.Key == _depthFrom || pair.Key == _depthTo)) continue;
+                // すべっている2画面は、消さずにそのまま見せておく（位置は下で動かす）
+                if (sliding && (pair.Key == _slideFrom || pair.Key == _slideTo))
+                {
+                    g.alpha = 1f;
+                    if (!pair.Value.gameObject.activeSelf) pair.Value.gameObject.SetActive(true);
+                    continue;
+                }
                 g.alpha = Mathf.MoveTowards(g.alpha, on ? 1f : 0f, dt / FadeSeconds);
                 bool visible = on || g.alpha > 0f;
                 if (pair.Value.gameObject.activeSelf != visible) pair.Value.gameObject.SetActive(visible);
+            }
+
+            if (moving)
+            {
+                float d = Mathf.Clamp01((_time - _depthStart) / (_depthForward ? AdvanceSeconds : RetreatSeconds));
+                PlaceDepth(d);
+                if (d >= 1f) EndDepth();
+            }
+
+            if (!sliding) return;
+            float t = Mathf.Clamp01((_time - _slideStart) / SlideSeconds);
+            PlaceSlide(t);
+            if (t >= 1f) EndSlide();
+        }
+
+        // 奥ゆきのちがう画面どうしなら、鳥居へ進む／手前へもどる動きで切りかえる（ちがえば false。そのときはフェード）
+        bool TryStartDepth(MenuPageId from, MenuPageId to)
+        {
+            if (from == to || !_pages.TryGetValue(from, out MenuPage a) || !_pages.TryGetValue(to, out MenuPage b)) return false;
+            if (a.depth == b.depth) return false;
+            _depthFrom = from;
+            _depthTo = to;
+            _depthForward = b.depth > a.depth;
+            _depthStart = _time;
+            a.gameObject.SetActive(true);
+            b.gameObject.SetActive(true);
+            PlaceDepth(0f);
+            return true;
+        }
+
+        // t: 0 で前の画面、1 で次の画面
+        void PlaceDepth(float t)
+        {
+            MenuPage from = _pages[_depthFrom];
+            MenuPage to = _pages[_depthTo];
+            float flashAlpha = 0f;
+
+            if (_depthForward && t < AdvanceSwitch)
+            {
+                // 鳥居へ向かって加速していく。手前の札は、横を通りすぎるように大きくなって消える
+                float a = t / AdvanceSwitch;
+                float e = a * a;
+                from.transform.localScale = Vector3.one * (1f + 0.9f * e);
+                from.Group.alpha = 1f - Mathf.Clamp01(a / 0.7f);
+                to.Group.alpha = 0f;
+                backdrop.SetCamera(Mathf.Lerp(from.zoom, ToriiZoom, e), Mathf.Lerp(from.offsetY, ToriiOffsetY, e), true);
+                flashAlpha = Mathf.Clamp01((a - 0.55f) / 0.45f);
+            }
+            else if (_depthForward)
+            {
+                // くぐった先。光が引いて、次の画面が奥から出てくる
+                float b = (t - AdvanceSwitch) / (1f - AdvanceSwitch);
+                float e = 1f - (1f - b) * (1f - b) * (1f - b);
+                from.Group.alpha = 0f;
+                to.transform.localScale = Vector3.one * Mathf.Lerp(0.82f, 1f, e);
+                to.Group.alpha = Mathf.Clamp01(b / 0.5f);
+                backdrop.SetCamera(Mathf.Lerp(to.zoom * 1.5f, to.zoom, e), to.offsetY, true);
+                flashAlpha = 1f - Mathf.Clamp01(b / 0.6f);
+            }
+            else
+            {
+                // 手前へもどる。奥の画面は小さくなって消え、手前の札が目の前にもどってくる
+                float e = 1f - (1f - t) * (1f - t) * (1f - t);
+                from.transform.localScale = Vector3.one * Mathf.Lerp(1f, 0.8f, e);
+                from.Group.alpha = 1f - Mathf.Clamp01(t / 0.45f);
+                to.transform.localScale = Vector3.one * Mathf.Lerp(1.7f, 1f, e);
+                to.Group.alpha = Mathf.Clamp01((t - 0.1f) / 0.5f);
+                backdrop.SetCamera(Mathf.Lerp(to.zoom * 1.9f, to.zoom, e), to.offsetY, true);
+            }
+
+            if (flash != null && _flashStart < 0f)
+            {
+                flash.enabled = flashAlpha > 0f;
+                Color c = flash.color;
+                c.a = flashAlpha * AdvanceFlashAlpha;
+                flash.color = c;
+            }
+        }
+
+        // 鳥居へ進む動きを終える（とちゅうで別の画面へ行くときも、ここで大きさをもどす）
+        void EndDepth()
+        {
+            if (_depthStart < 0f) return;
+            _depthStart = -1f;
+            MenuPage from = _pages[_depthFrom];
+            MenuPage to = _pages[_depthTo];
+            from.transform.localScale = Vector3.one;
+            to.transform.localScale = Vector3.one;
+            if (flash != null && _flashStart < 0f) flash.enabled = false;
+            if (_depthFrom != _page)
+            {
+                from.Group.alpha = 0f;
+                from.gameObject.SetActive(false);
+            }
+            if (_depthTo == _page)
+            {
+                to.Group.alpha = 1f;
+                backdrop.SetCamera(to.zoom, to.offsetY, true);
+            }
+        }
+
+        // 横にならぶ画面どうしなら、すべって切りかえる（ちがえば false。そのときはフェード）
+        bool TryStartSlide(MenuPageId from, MenuPageId to)
+        {
+            if (from == to || !_pages.TryGetValue(from, out MenuPage a) || !_pages.TryGetValue(to, out MenuPage b)) return false;
+            if (!a.slide || !b.slide || a.slot == b.slot) return false;
+            _slideFrom = from;
+            _slideTo = to;
+            _slideDirection = b.slot > a.slot ? 1f : -1f;
+            _slideStart = _time;
+            a.Group.alpha = 1f;
+            b.Group.alpha = 1f;
+            b.gameObject.SetActive(true);
+            PlaceSlide(0f);
+            return true;
+        }
+
+        // t: 0 で前の画面がまんなか、1 で次の画面がまんなか（止まりぎわに少し行きすぎてもどる）
+        void PlaceSlide(float t)
+        {
+            RectTransform from = (RectTransform)_pages[_slideFrom].transform;
+            RectTransform to = (RectTransform)_pages[_slideTo].transform;
+            float u = t - 1f;
+            float eased = 1f + (SlideOvershoot + 1f) * u * u * u + SlideOvershoot * u * u;
+            float width = to.rect.width;
+            from.anchoredPosition = new Vector2(-_slideDirection * width * eased, from.anchoredPosition.y);
+            to.anchoredPosition = new Vector2(_slideDirection * width * (1f - eased), to.anchoredPosition.y);
+        }
+
+        // すべるのを終える（とちゅうで別の画面へ行くときも、ここで位置をもどす）
+        void EndSlide()
+        {
+            if (_slideStart < 0f) return;
+            _slideStart = -1f;
+            MenuPage from = _pages[_slideFrom];
+            RectTransform fromRect = (RectTransform)from.transform;
+            RectTransform toRect = (RectTransform)_pages[_slideTo].transform;
+            fromRect.anchoredPosition = new Vector2(0f, fromRect.anchoredPosition.y);
+            toRect.anchoredPosition = new Vector2(0f, toRect.anchoredPosition.y);
+            if (_slideFrom != _page)
+            {
+                from.Group.alpha = 0f;
+                from.gameObject.SetActive(false);
             }
         }
 
@@ -619,6 +796,9 @@ namespace Toufuku.Menu
 
         void Show(MenuPageId page, bool instant = false)
         {
+            MenuPageId from = _page;
+            EndSlide();
+            EndDepth();
             _page = page;
             _enteredAt = _time;
             MenuPage view = Current;
@@ -641,6 +821,7 @@ namespace Toufuku.Menu
                 pair.Value.Group.blocksRaycasts = on;
             }
             view.gameObject.SetActive(true);
+            if (!instant && !TryStartSlide(from, page)) TryStartDepth(from, page);
             view.Restart();
             if (hint != null) hint.enabled = !view.cinematic;
 
