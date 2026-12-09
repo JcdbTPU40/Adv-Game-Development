@@ -13,6 +13,8 @@ namespace Toufuku.Menu
           シーンではどの画面を ON にしておいてもよい（起動したときに MainMenu がそろえる）
         ・items は、選べる項目を左（上）から順に。大幣を傾けると、この順でとなりへ動く
         ・animator を入れておくと、画面を開くたびに頭から再生しなおす
+        ・slide が ON の画面どうしを行き来するときは、フェードではなく横にすべって切りかわる（slot が大きいほうが右）
+        ・depth がちがう画面へ行くときは、背景の鳥居へ進んでくぐる（大きいほうが奥）。もどるときは手前へ引く
     */
     [RequireComponent(typeof(CanvasGroup))]
     public class MenuPage : MonoBehaviour
@@ -37,6 +39,16 @@ namespace Toufuku.Menu
         public float offsetY;
         [Tooltip("背景を暗くする（0 でそのまま、1 でまっくら）")]
         [Range(0f, 1f)] public float dim;
+
+        [Header("横にならぶ画面（なくてもよい）")]
+        [Tooltip("ON の画面どうしを行き来するときは、フェードではなく横にすべって切りかわる")]
+        public bool slide;
+        [Tooltip("ならびの位置（0 が左はし。1 大きいごとに、画面1つぶん右）")]
+        public int slot;
+
+        [Header("奥ゆき（なくてもよい）")]
+        [Tooltip("奥ゆきの位置（大きいほど鳥居の奥）。ちがう画面へ行くときは、鳥居へ進む／手前へもどる動きで切りかわる")]
+        public int depth;
 
         [Header("動き（なくてもよい）")]
         [Tooltip("画面を開くたびに頭から再生しなおす Animator")]
