@@ -230,6 +230,11 @@ MonoBehaviour:
   closedHoldDuration: 0.5
   resultScoreStartDelay: 0.25
   resultScoreCountDuration: 2
+  resultLowRankRevealSe: {fileID: 0}
+  resultRankRevealSe: {fileID: 0}
+  resultRankRevealDelay: 2.36
+  resultLowRankRevealVolume: 5
+  resultRankRevealVolume: 2.5
 --- !u!114 &4232936
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1074,6 +1079,7 @@ MonoBehaviour:
   snowVolume: 0.16
   blizzardVolume: 0.4
   firefliesVolume: 0.3
+  volumeScale: 1.8
 --- !u!114 &304475791
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1424,6 +1430,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 365203e84ee643f7a2ae7c6339ae7b15, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SessionEndCountdownTMP
+  showCountdown: 1
   japaneseFont: {fileID: 12800000, guid: 6e8c791297b66884a8df1d1024990402, type: 3}
   sdfFont: {fileID: 11400000, guid: 8642ae62389e65f4e9704ae38d8ac9c8, type: 2}
   fontSize: 600
@@ -2432,12 +2439,19 @@ MonoBehaviour:
     slotCount: 8
     gizmoColor: {r: 0.9, g: 0.6, b: 1, a: 0.35}
   minSlotDistance: 2.2
+  avoidCenterArea: 1
+  centerAvoidX: 2
+  centerAvoidZ: 1.5
   slotPlacementAttempts: 30
   customerY: 1
   randomSeed: 12345
   bandSpace: 1
   distanceOrigin: {fileID: 8491216784668677460}
   maxLateralAngle: 40
+  avoidEntranceArea: 1
+  entranceCenter: {fileID: 0}
+  entranceAvoidX: 2
+  entranceAvoidZ: 2
   assignKinds: 1
   kindTable: {fileID: 11400000, guid: 123a9d079c3de2f4eafcdadbc530a929, type: 2}
   kindWeights:
@@ -2494,6 +2508,10 @@ MonoBehaviour:
   movingSpeed: 1
   movingPatrolWidth: 3
   movingLaneClearance: 1.2
+  spawnRandomX: 2
+  spawnRandomZ: 1
+  leftSpawnX: -4
+  rightSpawnX: 4
   exitWalk: 1
   exitToTorii: 1
   obstacles:
@@ -2729,7 +2747,7 @@ MonoBehaviour:
   con: {fileID: 1624669429}
   triggerVelocity: 400
   releaseVelocity: 100
-  swingIsPitchDecrease: 0
+  swingIsPitchDecrease: 1
   maxSampleGap: 0.1
   nominalSampleInterval: 0.02
   buttonLinkTimeoutSeconds: 0.1
@@ -3924,7 +3942,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ConecteController
   deviceID: OONUSA_READY
   isDesignation: 1
-  COMNo: COM21
+  COMNo: COM3
 --- !u!4 &1624669430
 Transform:
   m_ObjectHideFlags: 0
