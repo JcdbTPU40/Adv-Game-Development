@@ -71,6 +71,11 @@ namespace Toufuku.Rescue
             [Min(0f)] public float groundOffset = 5f;
             [Tooltip("円の分割数。多いほど滑らかで重い。")]
             [Range(12, 128)] public int segments = 48;
+
+            [Header("危険度の見せ方（再生中に変えてもすぐ切りかわる）")]
+            [Tooltip("Enso=筆で描いた円（円相）だけを出す / Classic=今までの赤い円とお守り色の二重円")]
+            public DangerRingVisualKind visual = DangerRingVisualKind.Enso;
+            public EnsoSettings enso = new EnsoSettings();
         }
 
         [SerializeField] Style style = new Style();
@@ -93,11 +98,15 @@ namespace Toufuku.Rescue
         Camera _camera;
         int _id;
         bool _lastPriority;
+        DangerRingVisual _visual;
+        DangerRingVisualKind _visualKind = DangerRingVisualKind.Classic;
 
         // この客の生成ID（優先の相手と照らし合わせるときに使うIDと同じ）
         public int CustomerId => _id;
         // 今危険円が見えているかどうか（確認・テスト用）
-        public bool DangerRingVisible => _danger != null && _danger.enabled;
+        public bool DangerRingVisible => (_danger != null && _danger.enabled) || (_visual != null && _visual.Visible);
+        // 今使っている危険度の見せ方
+        public DangerRingVisualKind VisualKind => _visualKind;
         // 今二重円が見えているかどうか（確認・テスト用）
         public bool PriorityRingVisible => _priorityOuter != null && _priorityOuter.enabled;
 
@@ -144,6 +153,17 @@ namespace Toufuku.Rescue
         {
             // まだ救える客（active・未救済・非黒客・R>0）には D に関係なく出す。救済が済んだら消える
             bool show = rescueTarget;
+
+            // 神社らしい見せ方（案1〜4）を使うときは、そっちにまかせて赤い円は消す
+            SyncVisualKind();
+            if (_visual != null)
+            {
+                _danger.enabled = false;
+                _visual.SetVisible(show);
+                if (show) _visual.Tick(BuildContext(danger));
+                return;
+            }
+
             _danger.enabled = show;
             if (!show) return;
 
@@ -172,7 +192,8 @@ namespace Toufuku.Rescue
         void UpdatePriorityRing(float danger, bool rescueTarget)
         {
             // まだ救える客の全員に出す（優先の相手だけにはしぼらない）。救済が済んだら消える
-            bool show = rescueTarget;
+            // 円相（Classic 以外）のときは、足元に筆の円だけを出したいので二重円は出さない
+            bool show = rescueTarget && style.visual == DangerRingVisualKind.Classic;
 
             _priorityInner.enabled = show;
             _priorityOuter.enabled = show;
@@ -198,11 +219,81 @@ namespace Toufuku.Rescue
             _outerRadius = SetRing(_priorityOuter, _outerRadius, r * style.priorityOuterRadiusScale * grow, style.priorityWidth, color);
         }
 
+        // Style.visual が変わっていたら、見せ方を作りなおす
+        void SyncVisualKind()
+        {
+            if (style.visual == _visualKind && (_visual != null || _visualKind == DangerRingVisualKind.Classic)) return;
+
+            _visual?.Dispose();
+            _visual = null;
+            _visualKind = style.visual;
+
+            _visual = DangerRingVisual.Create(_visualKind);
+            _visual?.Build(_root, style, "DangerVisual_" + _visualKind);
+        }
+
+        DangerVisualContext BuildContext(float danger)
+        {
+            if (_camera == null) _camera = Camera.main;
+            return new DangerVisualContext
+            {
+                danger = danger,
+                danger01 = Mathf.Clamp01(danger / CustomerStateMachine.MaxDanger),
+                pulsing = DangerRingDisplay.Pulses(danger),
+                hitRadius = Radius(),
+                widthScale = WidthScale(),
+                cameraPosition = _camera != null ? _camera.transform.position : _root.position + Vector3.up * 10f,
+                time = Time.time,
+                deltaTime = Time.deltaTime,
+                seed = _id,
+                bodyBounds = BodyBounds(),
+                customer = transform,
+            };
+        }
+
+        Renderer[] _bodyRenderers;
+
+        // 客の体ぜんたいの大きさ。足元の円や見せ方そのもの（_root の下）は入れない
+        Bounds BodyBounds()
+        {
+            if (_bodyRenderers == null)
+            {
+                var all = GetComponentsInChildren<Renderer>(true);
+                var list = new System.Collections.Generic.List<Renderer>(all.Length);
+                foreach (Renderer r in all)
+                {
+                    if (r.transform.IsChildOf(_root)) continue;
+                    if (r is ParticleSystemRenderer || r is LineRenderer || r is TrailRenderer) continue;
+                    list.Add(r);
+                }
+                _bodyRenderers = list.ToArray();
+            }
+
+            bool has = false;
+            var b = new Bounds(transform.position, Vector3.zero);
+            for (int i = 0; i < _bodyRenderers.Length; i++)
+            {
+                Renderer r = _bodyRenderers[i];
+                if (r == null || !r.enabled || !r.gameObject.activeInHierarchy) continue;
+                if (!has) { b = r.bounds; has = true; }
+                else b.Encapsulate(r.bounds);
+            }
+            if (!has) b = new Bounds(transform.position + Vector3.up * 0.85f, new Vector3(0.5f, 1.7f, 0.5f));
+            return b;
+        }
+
+        void OnDestroy()
+        {
+            _visual?.Dispose();
+            _visual = null;
+        }
+
         // 見た目の設定を入れかえる（GroundRingDirector がシーン全体に配る）
         public void SetStyle(Style next)
         {
             if (next == null) return;
             style = next;
+            _visual?.SetStyle(style);
 
             // 分ける数が変わっているかもしれないので、次の更新で作りなおさせる
             _dangerRadius = -1f;

@@ -101,6 +101,8 @@ namespace Toufuku.Rescue.Mock
             public MockCustomerTag Tag;
             public MockCustomerOutline Outline;
             public MockCustomerWalker_Route Walker;
+            // 巡回ルートを持たない客（本番の客）の、鳥居から定位置までの歩き
+            public MockCustomerWalker PlainWalker;
             public int SlotIndex = -1;
             // 定位置がある帯（bands の番号）
             public int BandIndex = -1;
@@ -202,6 +204,10 @@ namespace Toufuku.Rescue.Mock
 
         [Tooltip("鳥居から定位置まで歩く時間（秒）。")]
         [SerializeField] private float walkDuration = 3.5f;
+
+        [Tooltip("巡回ルート（MockCustomerWalker_Route）を持たない客が、鳥居から定位置まで歩く速さ（m/秒）。" +
+                 "遠い定位置ほど walkDuration より長くかかる。0 なら walkDuration 秒で歩く（前と同じ）。")]
+        [SerializeField, Min(0f)] private float plainWalkSpeed = 1.5f;
 
         [Tooltip("連続補充の最小間隔（秒）。同時退場時の一斉湧きを抑える。")]
         [SerializeField] private float minSpawnInterval = 0.3f;
@@ -568,8 +574,20 @@ namespace Toufuku.Rescue.Mock
         /*
             ON の間は補充チケットを積まない（段階学習の 0:00〜0:30 は StagedLearningDirector が1人ずつ置く）
             いる客（学習の客もふくむ）はそのまま残す。OFF にもどすと、次のフレームから時間割の上限まで補充する
+            そのときだけ補充チケットの待ち（respawnDelay）をなくして、すぐ鳥居から歩きださせる
+            （チュートリアルが終わってから客が来はじめるまでの間をなくすため。出す間かくは minSpawnInterval のまま）
         */
-        public bool AutoSpawnSuspended { get; set; }
+        public bool AutoSpawnSuspended
+        {
+            get => _autoSpawnSuspended;
+            set
+            {
+                if (_autoSpawnSuspended && !value) _fillOnResume = true;
+                _autoSpawnSuspended = value;
+            }
+        }
+        private bool _autoSpawnSuspended;
+        private bool _fillOnResume;
 
         /*
             色 color の通常客を、帯 bandIndex の空いている定位置のうち正面にいちばん近いところに1人置く（#58）
@@ -730,12 +748,30 @@ namespace Toufuku.Rescue.Mock
             }
             else
             {
+                if (_fillOnResume) QueueImmediateRefillAfterLearning();
                 BalanceToTarget();
                 TickTickets();
             }
 
             ApplyMovingSpeed();
             if (useTimetable) TrackTimetable();
+        }
+
+        /*
+            チュートリアル（段階学習）が終わった瞬間に、目標の人数まで「待ち 0 秒」の補充チケットを積む
+            客はいつもどおり鳥居から歩いてくる。待ちがないので、このフレームから minSpawnInterval ごとに1人ずつ出る
+            （この後の BalanceToTarget はチケットも数えるので、ふつうの待ちつきチケットは積まれない）
+        */
+        private void QueueImmediateRefillAfterLearning()
+        {
+            _fillOnResume = false;
+            _tickets.Clear();
+
+            int need = TargetCount - LiveCount;
+            for (int i = 0; i < need; i++)
+                _tickets.Add(0f);
+
+            _lastSpawnTime = -999f;
         }
 
         /*
@@ -1141,6 +1177,7 @@ namespace Toufuku.Rescue.Mock
                 Tag = go.GetComponent<MockCustomerTag>(),
                 Outline = go.GetComponent<MockCustomerOutline>(),
                 Walker = go.GetComponent<MockCustomerWalker_Route>(),
+                PlainWalker = go.GetComponent<MockCustomerWalker>(),
                 SlotIndex = slotIndex,
                 BandIndex = slot != null ? slot.BandIndex : companionOf.BandIndex,
                 Kind = kind,
@@ -1226,6 +1263,27 @@ namespace Toufuku.Rescue.Mock
                     member.Walker.BeginTriggerRoute();
                 }
             }
+            else if (member.PlainWalker != null)
+            {
+                /*
+                    巡回ルートを持たない客（本番の客）は、前と同じように鳥居から定位置まで歩かせる
+                    ここが無いと定位置に急に現れてしまう（巡回ルートを入れたとき MockCustomerWalker を呼ばなくなっていた）
+                    遠い定位置へ walkDuration 秒で歩くと走っているように見えるので、plainWalkSpeed より速くならないようにする
+                */
+                if (instant)
+                {
+                    member.PlainWalker.SnapTo(destination);
+                    if (member.Motion != null) member.Motion.NotifyArrived();
+                }
+                else
+                {
+                    float distance = Vector3.Distance(new Vector3(origin.x, 0f, origin.z), new Vector3(destination.x, 0f, destination.z));
+                    float duration = plainWalkSpeed > 0f ? Mathf.Max(walkDuration, distance / plainWalkSpeed) : walkDuration;
+                    if (member.Motion != null) member.PlainWalker.Arrived += member.Motion.NotifyArrived;
+                    member.PlainWalker.Begin(origin, destination, duration, walkEase, member.PauseAt, member.PauseSeconds, member.WalkCurve);
+                    if (member.Motion != null && !member.PlainWalker.IsWalking) member.Motion.NotifyArrived();
+                }
+            }
             else
             {
                 go.transform.position = destination;
@@ -1292,7 +1350,7 @@ namespace Toufuku.Rescue.Mock
             for (int i = _members.Count - 1; i >= 0; i--)
             {
                 Member m = _members[i];
-                if (m != null && m.Walker != null && m.Walker.IsWalking) { pick = i; break; }
+                if (m != null && ((m.Walker != null && m.Walker.IsWalking) || (m.PlainWalker != null && m.PlainWalker.IsWalking))) { pick = i; break; }
             }
             if (pick < 0) pick = _members.Count - 1;
 
