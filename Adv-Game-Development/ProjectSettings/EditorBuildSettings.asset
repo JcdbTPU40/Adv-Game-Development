@@ -5,13 +5,13 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
-  - enabled: 1
+  - enabled: 0
     path: Assets/Members/Awaji/Scene/Start_Awaji.unity
     guid: eaf1fc86fecd54f4a9b07f3529fc0c7b
-  - enabled: 1
+  - enabled: 0
     path: Assets/Members/Awaji/Scene/GameScene_Awaji.unity
     guid: c61eb494869f5054cb40072fc3f26038
-  - enabled: 1
+  - enabled: 0
     path: Assets/Members/Awaji/Scene/ResultScene_Awaji.unity
     guid: c6ff4d5a741358c4db83627a5cc6c51f
   - enabled: 0
