@@ -37,7 +37,9 @@ namespace Toufuku.Rescue.Mock
             // 案A: インバートハル（ふつうはこっち）
             InvertedHull,
             // 案B: 本体の Emission を光らせる（くらべる用）
-            Emission
+            Emission,
+            // 輪郭の線（案A と同じ）に、お守りの色のモヤを重ねる（MockCustomerMistAura）
+            Mist
         }
 
         // 輪郭の太さの決め方。遠くの客の輪郭がつぶれるかどうかを調べる用
@@ -119,6 +121,8 @@ namespace Toufuku.Rescue.Mock
         private static readonly int DepthPushId = Shader.PropertyToID("_DepthPush");
 
         private readonly System.Collections.Generic.List<Renderer> _extraHulls = new System.Collections.Generic.List<Renderer>();
+        // モヤ（Mist モードのときだけ作る。こさや大きさの設定は MockCustomerMistAura の Inspector で決める）
+        private MockCustomerMistAura _mistAura;
 
         // 色のプロパティ名。Built-in（_Color）と URP（_BaseColor）の両方に書いて、どっちのパイプラインでも動くようにする
         private static readonly int OutlineColorId = Shader.PropertyToID("_OutlineColor");
@@ -152,7 +156,7 @@ namespace Toufuku.Rescue.Mock
         private void LateUpdate()
         {
             // ScreenConstant のときだけ、毎フレーム太さを合わせなおす（歩いている間も距離が変わるから）
-            if (mode == OutlineMode.InvertedHull && widthMode == WidthMode.ScreenConstant)
+            if ((mode == OutlineMode.InvertedHull || mode == OutlineMode.Mist) && widthMode == WidthMode.ScreenConstant)
                 ApplyOutline();
         }
 
@@ -305,13 +309,36 @@ namespace Toufuku.Rescue.Mock
             if (tintOnlyRenderers != null) foreach (Renderer r in tintOnlyRenderers) if (r != null) yield return r;
         }
 
+        /*
+            モヤ（MockCustomerMistAura）の出し入れと色
+            はじめてモヤにしたときに付ける。色は Setup のたびにここを通るので、
+            学習中の白っぽい点滅（MockCrowdDirector が毎フレーム Setup を呼ぶ）もモヤに届く
+        */
+        private void ApplyMist(bool visible)
+        {
+            if (_mistAura == null) _mistAura = GetComponent<MockCustomerMistAura>();
+            if (visible)
+            {
+                if (_mistAura == null) _mistAura = gameObject.AddComponent<MockCustomerMistAura>();
+                _mistAura.SetColor(_outlineColor);
+                _mistAura.SetVisible(true);
+            }
+            else if (_mistAura != null)
+            {
+                _mistAura.SetVisible(false);
+            }
+        }
+
         // 今のモードに合わせて、ハルと Emission のオンオフを切りかえる
         private void ApplyMode()
         {
-            bool useHull = mode == OutlineMode.InvertedHull;
+            bool useMist = mode == OutlineMode.Mist;
+            // モヤのときも輪郭の線は出す（線で種類をはっきり見せて、モヤは雰囲気を足す）
+            bool useHull = mode == OutlineMode.InvertedHull || useMist;
 
             foreach (Renderer hull in Hulls())
                 hull.enabled = useHull && !_hidden;
+            ApplyMist(useMist && !_hidden);
 
             if (_hidden)
             {

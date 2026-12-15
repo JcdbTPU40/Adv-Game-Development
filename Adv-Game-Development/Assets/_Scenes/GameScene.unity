@@ -2362,12 +2362,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b3c85e2996d7cff48a4c69bd51802ce3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Toufuku.Rescue.Mock.MockCrowdDirector
-  customerPrefab: {fileID: 3521761798749841998, guid: 77d7704915dc3004293370e8a8d607e1, type: 3}
+  customerPrefab: {fileID: 3170872581373419858, guid: b60964f021e5e754b9a05132f572f282, type: 3}
   customerPrefabVariants:
-  - {fileID: 3521761798749841998, guid: 77d7704915dc3004293370e8a8d607e1, type: 3}
+  - {fileID: 3170872581373419858, guid: b60964f021e5e754b9a05132f572f282, type: 3}
   - {fileID: 1884368331046120837, guid: dd7d591a342768b49bb797faab08c8d5, type: 3}
   - {fileID: 409917059564060533, guid: 59d11b67ccec691448a59b28f327afb1, type: 3}
   - {fileID: 6502720907608417270, guid: e481f7eb2f676d84d8d7cfc4e155ce0a, type: 3}
+  - {fileID: 6972324475047562142, guid: fadd4d0476733744783557a80ed52297, type: 3}
+  - {fileID: 2848360024394141356, guid: 933c253e7588e434bae085d87f1eef80, type: 3}
+  - {fileID: 5049437417932010193, guid: 0548ec3432e842e45a697b1e3eb34ffc, type: 3}
   customerParent: {fileID: 759437407}
   outlineMaterial: {fileID: 2100000, guid: 20e0f2ede8d40a84a90c7ff2a25fb85c, type: 2}
   palette: {fileID: 11400000, guid: 0acfed318b287b24f91f7809f20a9d89, type: 2}
@@ -2541,7 +2544,7 @@ MonoBehaviour:
   startDangerRange: {x: 0, y: 0}
   blackCustomerCount: 0
   freezeDanger: 0
-  outlineMode: 0
+  outlineMode: 2
   outlineWidthMode: 1
   outlineWidth: 0.09
   outlineWidthStep: 0.015
