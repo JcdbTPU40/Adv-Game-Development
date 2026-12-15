@@ -388,6 +388,11 @@ namespace Toufuku.Rescue
             if (seconds > 0f)
                 yield return new WaitForSeconds(seconds);
 
+            // 出口が遠くて歩いて帰るのに退場の秒数より長くかかるときは、出口に着くまで待ってから消す（CustomerMotion）
+            CustomerMotion motion = GetComponent<CustomerMotion>();
+            while (motion != null && motion.isActiveAndEnabled && motion.ExitRemainingSeconds > 0f)
+                yield return null;
+
             // TODO: 参道を歩いて帰るアニメ（成功3秒、黒客4秒）に入れかえる。今は時間だけ待って消している
             Destroy(gameObject);
         }

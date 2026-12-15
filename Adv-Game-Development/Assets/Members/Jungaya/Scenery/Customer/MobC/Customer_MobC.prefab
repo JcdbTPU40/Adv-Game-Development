@@ -14,15 +14,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5594305330643606242, guid: 81d9e4da7b3b5934abf48aafd14793f0, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1.85
+      value: 2.173
       objectReference: {fileID: 0}
     - target: {fileID: 5594305330643606242, guid: 81d9e4da7b3b5934abf48aafd14793f0, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1.85
+      value: 2.173
       objectReference: {fileID: 0}
     - target: {fileID: 5594305330643606242, guid: 81d9e4da7b3b5934abf48aafd14793f0, type: 3}
       propertyPath: m_LocalScale.z
-      value: 1.85
+      value: 2.173
       objectReference: {fileID: 0}
     - target: {fileID: 5594305330643606242, guid: 81d9e4da7b3b5934abf48aafd14793f0, type: 3}
       propertyPath: m_LocalPosition.x
@@ -857,3 +857,18 @@ MonoBehaviour:
   rejoiceSeconds: 1.5
   lookAroundAngle: 50
   lookAroundTempo: 0.6
+  walkAnimMetersPerSecond: 0.87
+  walkAnimSpeedRange: {x: 0.7, y: 2.2}
+  arrivalLookSeconds: 1.2
+  arrivalLookAngle: 35
+  neighbourGlanceSeconds: 1
+  restlessFrom: 0.5
+  panicFrom: 0.75
+  restlessGlanceAngle: 12
+  panicGlanceAngle: 30
+  glanceTempo: {x: 0.4, y: 1.5}
+  panicAnimSpeed: 1.3
+  rescuedBobHeight: 0.03
+  blackLeanAngle: 9
+  blackSwayAngle: 3
+  stepLength: 0.7
