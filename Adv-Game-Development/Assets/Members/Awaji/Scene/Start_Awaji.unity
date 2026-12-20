@@ -3223,7 +3223,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 1
-  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
+  m_BackGroundColor: {r: 0, g: 0.0850749, b: 1, a: 0}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -3272,13 +3272,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 878254636}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.036907524, y: -0.33331108, z: -0.012189075, w: 0.9420154}
+  m_LocalRotation: {x: -0.010394777, y: -0.33352205, z: -0.0028084768, w: 0.9426808}
   m_LocalPosition: {x: 6, y: 2, z: 24.2}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: -4.454, y: -38.974, z: 0.094}
+  m_LocalEulerAnglesHint: {x: -1.23, y: -38.969, z: 0.094}
 --- !u!114 &878254640
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5807,7 +5807,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9bce58546d1f9b645b83c23ad998f970, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StartScript
-  sceneName: GameScene_Awaji
+  sceneName: GameScene
   fusumaTransition: {fileID: 777600100201}
 --- !u!4 &1348011344
 Transform:
@@ -8777,19 +8777,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2428079012130615889, guid: f086ca92b19bd6247a6e79a1bbf3ca47, type: 3}
       propertyPath: m_BoundingSphereOverride.w
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2428079012130615889, guid: f086ca92b19bd6247a6e79a1bbf3ca47, type: 3}
-      propertyPath: m_BoundingSphereOverride.x
-      value: -0.015186928
-      objectReference: {fileID: 0}
-    - target: {fileID: 2428079012130615889, guid: f086ca92b19bd6247a6e79a1bbf3ca47, type: 3}
-      propertyPath: m_BoundingSphereOverride.y
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2428079012130615889, guid: f086ca92b19bd6247a6e79a1bbf3ca47, type: 3}
+      propertyPath: m_BoundingSphereOverride.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2428079012130615889, guid: f086ca92b19bd6247a6e79a1bbf3ca47, type: 3}
+      propertyPath: m_BoundingSphereOverride.y
+      value: NaN
+      objectReference: {fileID: 0}
+    - target: {fileID: 2428079012130615889, guid: f086ca92b19bd6247a6e79a1bbf3ca47, type: 3}
       propertyPath: m_BoundingSphereOverride.z
-      value: -0
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2658559533778332479, guid: f086ca92b19bd6247a6e79a1bbf3ca47, type: 3}
       propertyPath: m_LocalPosition.x
