@@ -1,0 +1,119 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &7615135259487472222
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 50318522628436804, guid: 4bd1078b117a0a346acdc5a4f1499e52, type: 3}
+      propertyPath: m_Height
+      value: 1.5094339
+      objectReference: {fileID: 0}
+    - target: {fileID: 50318522628436804, guid: 4bd1078b117a0a346acdc5a4f1499e52, type: 3}
+      propertyPath: m_Radius
+      value: 0.37735847
+      objectReference: {fileID: 0}
+    - target: {fileID: 50318522628436804, guid: 4bd1078b117a0a346acdc5a4f1499e52, type: 3}
+      propertyPath: m_Center.y
+      value: 0.75471693
+      objectReference: {fileID: 0}
+    - target: {fileID: 155120939380841338, guid: 4bd1078b117a0a346acdc5a4f1499e52, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.325
+      objectReference: {fileID: 0}
+    - target: {fileID: 155120939380841338, guid: 4bd1078b117a0a346acdc5a4f1499e52, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.325
+      objectReference: {fileID: 0}
+    - target: {fileID: 155120939380841338, guid: 4bd1078b117a0a346acdc5a4f1499e52, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.325
+      objectReference: {fileID: 0}
+    - target: {fileID: 155120939380841338, guid: 4bd1078b117a0a346acdc5a4f1499e52, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 155120939380841338, guid: 4bd1078b117a0a346acdc5a4f1499e52, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 155120939380841338, guid: 4bd1078b117a0a346acdc5a4f1499e52, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 155120939380841338, guid: 4bd1078b117a0a346acdc5a4f1499e52, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 155120939380841338, guid: 4bd1078b117a0a346acdc5a4f1499e52, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 155120939380841338, guid: 4bd1078b117a0a346acdc5a4f1499e52, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 155120939380841338, guid: 4bd1078b117a0a346acdc5a4f1499e52, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 155120939380841338, guid: 4bd1078b117a0a346acdc5a4f1499e52, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 155120939380841338, guid: 4bd1078b117a0a346acdc5a4f1499e52, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 180
+      objectReference: {fileID: 0}
+    - target: {fileID: 155120939380841338, guid: 4bd1078b117a0a346acdc5a4f1499e52, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 679138648678285760, guid: 4bd1078b117a0a346acdc5a4f1499e52, type: 3}
+      propertyPath: m_Name
+      value: Customer_AwajiMan
+      objectReference: {fileID: 0}
+    - target: {fileID: 2401058574896208111, guid: 4bd1078b117a0a346acdc5a4f1499e52, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 6dd6bf42b187bc34a8a765501f795537, type: 2}
+    - target: {fileID: 2726310214897485720, guid: 4bd1078b117a0a346acdc5a4f1499e52, type: 3}
+      propertyPath: routeSpeed
+      value: 1.5
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 679138648678285760, guid: 4bd1078b117a0a346acdc5a4f1499e52, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7377870915162995217}
+  m_SourcePrefab: {fileID: 100100000, guid: 4bd1078b117a0a346acdc5a4f1499e52, type: 3}
+--- !u!1 &6972324475047562142 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 679138648678285760, guid: 4bd1078b117a0a346acdc5a4f1499e52, type: 3}
+  m_PrefabInstance: {fileID: 7615135259487472222}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7377870915162995217
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6972324475047562142}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8118954050dfb040aedd335cb279dee, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Toufuku.Scenery.RouteCustomerAnimSync
+  animator: {fileID: 0}
+  walker: {fileID: 0}
+  state: {fileID: 0}
+  walkAnimMetersPerSecond: 1.57
+  sickAnimMetersPerSecond: 1.09
+  sickFrom: 0.5
+  walkAnimSpeedRange: {x: 0.7, y: 2.2}
+  groundOffset: 0

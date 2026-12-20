@@ -880,6 +880,16 @@ namespace Toufuku.Rescue.Mock
 
         public void SnapTo(Vector3 position)
         {
+            /*
+                定位置にすぐ置いた客（段階学習の客・最初から置く客）は、もう着いている扱いにする
+                ここで予約を消しておかないと、Start() の BeginTriggerRoute が「ルート開始」を予約して、
+                チュートリアルが終わって GlobalRoutePaused が外れた瞬間に鳥居まで歩いて戻ってしまう
+            */
+            _hasFinishedRoute = true;
+            _startRequested = false;
+            _isAvoidingObstacle = false;
+            _useWaypoint = false;
+
             _routeActive = false;
             _walking = false;
             _routeState = RouteState.Finished;

@@ -43,6 +43,14 @@ namespace Toufuku.Rescue
         [Range(0.1f, 1f)]
         [SerializeField] private float patrolEaseMinFactor = 0.35f;
 
+        [Header("退場の歩く速さ")]
+        [Tooltip("救われた客が出口まで歩く速さ（m/秒）。退場の秒数で着かない遠さのときは、この速さで歩いて着いてから消える。0 なら退場の秒数で着く（前と同じ。遠いと走って見える）。")]
+        [Min(0f)]
+        [SerializeField] private float rescuedExitWalkSpeed = 1.8f;
+        [Tooltip("黒客が出口まで歩く速さ（m/秒）。とぼとぼ帰るので、救われた客より遅くする。0 なら退場の秒数で着く（前と同じ）。")]
+        [Min(0f)]
+        [SerializeField] private float blackExitWalkSpeed = 1.4f;
+
         [Header("退場の最後の会釈")]
         [Tooltip("救われた客が出口で振り返っている秒数。0 なら最後まで歩く（前と同じ）。退場の秒数の半分より長いときは使わない。")]
         [Min(0f)]
@@ -65,6 +73,8 @@ namespace Toufuku.Rescue
         Vector3 _exitTo;
         float _exitDuration;
         float _exitElapsed;
+        // 歩く時間と会釈の時間を合わせた、出口で消えるまでの秒数
+        float _exitTotal;
 
         bool _pusherGuarded;
 
@@ -84,6 +94,9 @@ namespace Toufuku.Rescue
         public bool IsTurning => _patrolling && _turnPauseLeft > 0f;
         // 出口に着いて、振り返っている間か（IsExiting は true のまま）
         public bool IsFarewell => _exiting && _exitHasFarewell && _exitElapsed >= _exitDuration;
+
+        // 出口に着いて（会釈も終えて）消えるまでの残りの秒数。帰っていないときは 0。CustomerState はこれが 0 になるまで消さない
+        public float ExitRemainingSeconds => _exiting ? Mathf.Max(0f, _exitTotal - _exitElapsed) : 0f;
         // 帰り道を歩き出した場所（振り返って見る方向）
         public Vector3 ExitOrigin => _exitFrom;
 
@@ -190,9 +203,14 @@ namespace Toufuku.Rescue
             _exitDuration = Mathf.Max(0.0001f, seconds);
             _exitElapsed = 0f;
 
-            // 救われた客は最後の farewellSeconds 秒で振り返る。消えるタイミング（seconds）は変えないで、歩く時間だけ短くする
+            // 救われた客は最後の farewellSeconds 秒で振り返る。退場の秒数の中では、歩く時間だけ短くする
             _exitHasFarewell = rescued && farewellSeconds > 0f && seconds >= farewellSeconds * 2f;
             if (_exitHasFarewell) _exitDuration = seconds - farewellSeconds;
+
+            // 出口が遠いと退場の秒数では走って見えるので、歩く速さより速くならないように歩く時間をのばす
+            float walkSpeed = rescued ? rescuedExitWalkSpeed : blackExitWalkSpeed;
+            if (walkSpeed > 0f) _exitDuration = Mathf.Max(_exitDuration, direction.magnitude / walkSpeed);
+            _exitTotal = _exitDuration + (_exitHasFarewell ? farewellSeconds : 0f);
         }
 
         private void LateUpdate()

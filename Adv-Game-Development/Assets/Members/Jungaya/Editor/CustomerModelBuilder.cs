@@ -47,14 +47,14 @@ namespace Toufuku.Scenery.EditorTools
                 Id = "Man01", Fbx = "Assets/Members/Jungaya/FBX/Man_Motion.fbx",
                 IdleTake = null, WalkTake = "Man_Walk",
                 Hips = "Face:Body_Group/Hips", MainBody = "Face:Body_Group/skin/NOHM_L_Hand_mesh4",
-                Scale = 1.4f,
+                Scale = 1.328f,   // 身長 2.2m（男の客の高さにそろえる）
             },
             new Def
             {
                 Id = "MobC", Fbx = "Assets/Members/Jungaya/FBX/Mob_C_Characterise.fbx",
                 IdleTake = null, WalkTake = null,
                 Hips = "Hips", Head = "Head3", MainBody = "Main_Body/NOHM_L_Hand_mesh2",
-                Scale = 1.85f,   // このモデルだけ身長 1.1m ほどで作られているので、ほかより大きく拡大する
+                Scale = 2.173f,   // このモデルだけ身長 0.9m ほどで作られているので、ほかより大きく拡大する（身長 1.95m）
             },
         };
 
@@ -72,6 +72,8 @@ namespace Toufuku.Scenery.EditorTools
         public static void BuildAll()
         {
             foreach (Def d in Defs) Build(d);
+            // 作りなおした Controller に、祈る（PRAY）と具合が悪い（SICK）を付けなおす
+            CustomerPraySickSetup.ApplyToProductionCustomers();
             AssetDatabase.SaveAssets();
         }
 
