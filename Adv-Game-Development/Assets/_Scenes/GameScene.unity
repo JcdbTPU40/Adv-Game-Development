@@ -4831,8 +4831,12 @@ PrefabInstance:
       value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 7576629530872618213, guid: f086ca92b19bd6247a6e79a1bbf3ca47, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.6103
+      objectReference: {fileID: 0}
+    - target: {fileID: 7576629530872618213, guid: f086ca92b19bd6247a6e79a1bbf3ca47, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 50
+      value: 25.3334
       objectReference: {fileID: 0}
     - target: {fileID: 8420716840842299676, guid: f086ca92b19bd6247a6e79a1bbf3ca47, type: 3}
       propertyPath: 'wisps.Array.data[0]'
